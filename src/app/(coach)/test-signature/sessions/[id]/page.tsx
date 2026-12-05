@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { eq } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DIMENSION_NAMES, formatScore, LEVELS } from "@/lib/revelateur/scoring";
 import { db } from "@/server/db";
-import { activityLog, revelateurDeliveries, revelateurResults, revelateurSessions } from "@/server/db/schema";
+import { activityLog, emailLog, revelateurDeliveries, revelateurResults, revelateurSessions } from "@/server/db/schema";
 import { requireCoach } from "@/server/dal";
 import { ResendReport } from "../../crm-actions";
 import { configText, DELIVERY_LABEL, fmtDate, fmtDuration } from "../../labels";
@@ -23,6 +23,11 @@ export default function SessionPage({ params }: PageProps<"/test-signature/sessi
   );
 }
 
+const MAIL_KIND: Record<string, string> = {
+  revelateur_verify: "Lien de confirmation de l’adresse",
+  revelateur_report: "Rapport (PDF)",
+};
+
 const box = "rounded-xl border border-border bg-card p-5";
 const lvl = (p: string) => (p === "SUFFISANT" ? "suffisant" : "nuancé");
 
@@ -35,6 +40,15 @@ async function Session({ params }: { params: PageProps<"/test-signature/sessions
     db.query.revelateurDeliveries.findFirst({ where: eq(revelateurDeliveries.sessionId, id) }),
   ]);
   if (!s) notFound();
+  // Proof of sending: every e-mail the site sent to this address since the test started.
+  const mails = d
+    ? await db
+        .select({ id: emailLog.id, key: emailLog.templateKey, subject: emailLog.subject, status: emailLog.status, error: emailLog.error, accepted: sql<boolean>`${emailLog.providerId} is not null`, at: emailLog.createdAt, sentAt: emailLog.sentAt })
+        .from(emailLog)
+        .where(and(sql`lower(${emailLog.to}) = lower(${d.email})`, gte(emailLog.createdAt, s.startedAt)))
+        .orderBy(desc(emailLog.createdAt))
+        .limit(20)
+    : [];
   await db.insert(activityLog).values({ entity: "revelateur_session", entityId: id, action: "viewed" });
   const it = r?.interpretation;
 
@@ -133,6 +147,50 @@ async function Session({ params }: { params: PageProps<"/test-signature/sessions
             </div>
           )}
         </section>
+
+        {d && (
+          <section className={`${box} lg:col-span-2`}>
+            <h2 className="text-sm font-semibold">Preuve d’envoi : e-mails envoyés à {d.email}</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              « Accepté » = le serveur d’envoi a pris l’e-mail en charge sans erreur. Ce qui se passe ensuite (spam, filtre) dépend de la messagerie de la personne.
+            </p>
+            {mails.length ? (
+              <table className="mt-3 w-full text-sm">
+                <thead className="text-left text-xs text-muted-foreground">
+                  <tr>
+                    <th className="py-1.5 font-medium">Date</th>
+                    <th className="font-medium">E-mail</th>
+                    <th className="font-medium">Résultat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mails.map((m) => (
+                    <tr key={m.id} className="border-t border-border/60">
+                      <td className="py-1.5 pr-3 whitespace-nowrap">{fmtDate(m.sentAt ?? m.at)}</td>
+                      <td className="pr-3">{MAIL_KIND[m.key] ?? m.subject}</td>
+                      <td>
+                        {m.status === "sent" && m.accepted ? (
+                          <span className="text-success">Accepté par le serveur d’envoi</span>
+                        ) : m.status === "failed" ? (
+                          <span className="text-destructive">Échec{m.error ? ` : ${m.error}` : ""}</span>
+                        ) : (
+                          <span className="text-muted-foreground">En attente</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground">Aucun e-mail enregistré pour cette adresse.</p>
+            )}
+            {d.status === "awaiting_verification" && (
+              <p className="mt-3 text-sm">
+                Conclusion : le lien de confirmation a bien été envoyé, mais la personne ne l’a jamais ouvert. Le rapport part seulement après ce clic, ou si vous l’envoyez vous-même ci-dessus.
+              </p>
+            )}
+          </section>
+        )}
 
         {s.openAnswer && (
           <section className={`${box} lg:col-span-2`}>
