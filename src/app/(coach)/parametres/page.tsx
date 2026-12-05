@@ -72,7 +72,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/parametres
   const [emailTemplates, questionnaire] = await Promise.all([listTemplates(), getQuestionnaire()]);
 
   return (
-    <Tabs defaultValue={initialTab}>
+    <Tabs key={initialTab} defaultValue={initialTab}>
       <TabsList className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto *:flex-none">
         <TabsTrigger value="general">Général</TabsTrigger>
         <TabsTrigger value="pipeline">Pipeline</TabsTrigger>

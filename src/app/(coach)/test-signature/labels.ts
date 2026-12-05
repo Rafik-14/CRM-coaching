@@ -49,5 +49,12 @@ export const PERIODS = [
 export const fmtDate = (d: Date | null | undefined) =>
   d ? d.toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }) : "—";
 
+/** Time spent between two moments, e.g. « 23 min » or « 1 h 05 ». */
+export const fmtDuration = (from: Date | null | undefined, to: Date | null | undefined) => {
+  if (!from || !to) return "—";
+  const min = Math.max(0, Math.round((to.getTime() - from.getTime()) / 60_000));
+  return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
+};
+
 /** Start of the selected period (undefined = since launch). */
 export const periodStart = (days: number | null) => (days ? new Date(Date.now() - days * 86_400_000) : undefined);

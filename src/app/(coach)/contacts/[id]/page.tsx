@@ -177,7 +177,7 @@ async function ContactDetail({
         </figure>
       )}
 
-      <Tabs defaultValue={tab}>
+      <Tabs key={tab} defaultValue={tab}>
         <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="apercu">Aperçu</TabsTrigger>
           <TabsTrigger value="seances">

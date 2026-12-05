@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Brand } from "./brand";
-import { SidebarNav } from "./sidebar-nav";
+import { NavLinks, SidebarNav } from "./sidebar-nav";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -24,7 +24,9 @@ export function MobileNav() {
           <Brand />
         </SheetHeader>
         <div className="pt-3">
-          <SidebarNav onNavigate={() => setOpen(false)} />
+          <Suspense fallback={<NavLinks mobile />}>
+            <SidebarNav mobile onNavigate={() => setOpen(false)} />
+          </Suspense>
         </div>
       </SheetContent>
     </Sheet>

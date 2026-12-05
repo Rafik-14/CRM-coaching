@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CalendarCheck2, ClipboardCheck, PhoneCall, Search } from "lucide-react";
+import { CalendarCheck2, ClipboardCheck, MailWarning, MessageSquareText, PhoneCall, Search } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { StatCard } from "@/components/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,9 +10,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { db } from "@/server/db";
 import { requireCoach } from "@/server/dal";
-import { alerts, completedSessions, configurationDistribution, counters, openCallbacks, searchParticipants, upcomingCalls } from "@/server/revelateur/crm";
-import { CallbackActions } from "./crm-actions";
-import { CALLBACK_LABEL, configText, DELIVERY_LABEL, fmtDate, periodStart, PERIODS } from "./labels";
+import { alerts, completedSessions, configurationDistribution, counters, openCallbacks, reportFollowUps, searchParticipants, upcomingCalls } from "@/server/revelateur/crm";
+import { CallbackActions, SendUnconfirmed } from "./crm-actions";
+import { CALLBACK_LABEL, configText, DELIVERY_LABEL, fmtDate, fmtDuration, periodStart, PERIODS } from "./labels";
 
 export const metadata: Metadata = { title: "Le Révélateur" };
 
@@ -48,8 +48,8 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
 
   return (
     <div className="grid gap-6">
-      {/* The three priority counters (annexe 07 §1.1), clickable */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* The three priority counters (annexe 07 §1.1) + reports to follow up, clickable */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Link href={link({ vue: "tests" })} className="rounded-xl ring-primary focus-visible:ring-2">
           <StatCard label="Tests réalisés" value={c.tests} icon={ClipboardCheck} detail="Sessions terminées (pas des personnes uniques)" />
         </Link>
@@ -58,6 +58,9 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
         </Link>
         <Link href={link({ vue: "rdv" })} className="rounded-xl ring-primary focus-visible:ring-2">
           <StatCard label="Appels découverte réservés" value={c.calls} icon={CalendarCheck2} accent="success" detail="Rendez-vous confirmés à venir" />
+        </Link>
+        <Link href={link({ vue: "relances" })} className="rounded-xl ring-primary focus-visible:ring-2">
+          <StatCard label="Rapports à relancer" value={c.followUps} icon={MailWarning} accent="warning" detail="Adresse non confirmée ou jamais donnée" />
         </Link>
       </div>
 
@@ -108,7 +111,7 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
         ))}
       </ul>
 
-      {q ? <SearchResults q={q} /> : vue === "rappels" ? <Callbacks from={from} /> : vue === "rdv" ? <Calls from={from} /> : <Tests from={from} />}
+      {q ? <SearchResults q={q} /> : vue === "rappels" ? <Callbacks from={from} /> : vue === "rdv" ? <Calls from={from} /> : vue === "relances" ? <FollowUps from={from} /> : <Tests from={from} />}
 
       {/* Configuration distribution (§3.2 / §13): five exclusive categories */}
       <section className="rounded-xl border border-border bg-card p-5">
@@ -148,6 +151,7 @@ async function Tests({ from }: { from?: Date }) {
         <thead>
           <tr className="border-b border-border">
             <th className={th}>Date</th>
+            <th className={th}>Durée</th>
             <th className={th}>Participant</th>
             <th className={th}>Configuration</th>
             <th className={th}>Rapport</th>
@@ -160,6 +164,10 @@ async function Tests({ from }: { from?: Date }) {
                 <Link href={`/test-signature/sessions/${r.id}`} className="hover:underline">
                   {fmtDate(r.confirmedAt)}
                 </Link>
+              </td>
+              <td className={cn(td, "whitespace-nowrap tabular-nums")}>
+                {fmtDuration(r.startedAt, r.confirmedAt)}
+                {r.hasOpenAnswer && <MessageSquareText className="ml-1.5 inline size-3.5 text-muted-foreground" aria-label="A répondu à la question ouverte" />}
               </td>
               <td className={td}>
                 {r.participantId ? (
@@ -177,6 +185,80 @@ async function Tests({ from }: { from?: Date }) {
         </tbody>
       </table>
     </Panel>
+  );
+}
+
+async function FollowUps({ from }: { from?: Date }) {
+  const { unconfirmed, noAddress } = await reportFollowUps(db, from);
+  return (
+    <div className="grid gap-6">
+      <Panel title="Adresse donnée, jamais confirmée · le rapport n'est pas parti" empty={!unconfirmed.length}>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th className={th}>Test terminé</th>
+              <th className={th}>Participant</th>
+              <th className={th}>Lien envoyé</th>
+              <th className={th}>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {unconfirmed.map((r) => (
+              <tr key={r.sessionId} className="border-b border-border/60 last:border-0 hover:bg-muted/40">
+                <td className={td}>
+                  <Link href={`/test-signature/sessions/${r.sessionId}`} className="hover:underline">
+                    {fmtDate(r.confirmedAt)}
+                  </Link>
+                </td>
+                <td className={td}>
+                  <span className="font-medium">{r.firstName || "Sans prénom"}</span> <span className="text-muted-foreground">· </span>
+                  <a href={`mailto:${r.email}`} className="text-muted-foreground hover:underline">
+                    {r.email}
+                  </a>
+                </td>
+                <td className={cn(td, "whitespace-nowrap")}>
+                  {fmtDate(r.linkSentAt)}
+                  {r.sends > 1 && <span className="text-muted-foreground"> · {r.sends} envois</span>}
+                </td>
+                <td className={td}>
+                  <SendUnconfirmed sessionId={r.sessionId} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Panel>
+      <Panel title="Test terminé sans adresse · personne non identifiée" empty={!noAddress.length}>
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-border">
+              <th className={th}>Commencé</th>
+              <th className={th}>Réponses confirmées</th>
+              <th className={th}>Durée</th>
+              <th className={th}>Dernière activité</th>
+              <th className={th}>Question ouverte</th>
+            </tr>
+          </thead>
+          <tbody>
+            {noAddress.map((r) => (
+              <tr key={r.sessionId} className="border-b border-border/60 last:border-0 hover:bg-muted/40">
+                <td className={td}>
+                  <Link href={`/test-signature/sessions/${r.sessionId}`} className="hover:underline">
+                    {fmtDate(r.startedAt)}
+                  </Link>
+                </td>
+                <td className={td}>{fmtDate(r.confirmedAt)}</td>
+                <td className={cn(td, "tabular-nums")}>{fmtDuration(r.startedAt, r.confirmedAt)}</td>
+                <td className={td}>{fmtDate(r.lastActivityAt)}</td>
+                <td className={cn(td, "max-w-md")}>
+                  {r.openAnswer ? <span className="line-clamp-2 italic">« {r.openAnswer} »</span> : <span className="text-muted-foreground">—</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Panel>
+    </div>
   );
 }
 

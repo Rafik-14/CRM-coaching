@@ -156,7 +156,45 @@ export async function counters(db: AnyDb, opts: { from?: Date; now?: Date } = {}
     .from(coachingSessions)
     .innerJoin(contacts, eq(contacts.id, coachingSessions.contactId))
     .where(upcomingCallsWhere(now, opts.from));
-  return { tests: tests.n, callbacks: callbacks.n, calls: calls.n };
+  const followUps = await reportFollowUps(db, opts.from);
+  return { tests: tests.n, callbacks: callbacks.n, calls: calls.n, followUps: followUps.unconfirmed.length + followUps.noAddress.length };
+}
+
+/**
+ * Finished tests whose report never left: the address was given but its confirmation link never clicked,
+ * or the person left without giving an address. Lets Jérémy follow up (send anyway, or recognise the person).
+ */
+export async function reportFollowUps(db: AnyDb, from?: Date) {
+  const unconfirmed = await db
+    .select({
+      sessionId: revelateurSessions.id,
+      startedAt: revelateurSessions.startedAt,
+      confirmedAt: revelateurSessions.confirmedAt,
+      firstName: revelateurDeliveries.firstName,
+      email: revelateurDeliveries.email,
+      linkSentAt: revelateurDeliveries.updatedAt,
+      sends: revelateurDeliveries.verifySends,
+      participantId: revelateurSessions.participantId,
+    })
+    .from(revelateurDeliveries)
+    .innerJoin(revelateurSessions, eq(revelateurSessions.id, revelateurDeliveries.sessionId))
+    .where(and(eq(revelateurDeliveries.status, "awaiting_verification"), from ? gte(revelateurSessions.confirmedAt, from) : undefined))
+    .orderBy(desc(revelateurDeliveries.updatedAt))
+    .limit(200);
+  const noAddress = await db
+    .select({
+      sessionId: revelateurSessions.id,
+      startedAt: revelateurSessions.startedAt,
+      confirmedAt: revelateurSessions.confirmedAt,
+      lastActivityAt: revelateurSessions.lastActivityAt,
+      openAnswer: revelateurSessions.openAnswer,
+    })
+    .from(revelateurSessions)
+    .leftJoin(revelateurDeliveries, eq(revelateurDeliveries.sessionId, revelateurSessions.id))
+    .where(and(eq(revelateurSessions.status, "complete"), isNull(revelateurDeliveries.id), from ? gte(revelateurSessions.confirmedAt, from) : undefined))
+    .orderBy(desc(revelateurSessions.confirmedAt))
+    .limit(200);
+  return { unconfirmed, noAddress };
 }
 
 export const CONFIGURATION_CATEGORIES = [
@@ -182,7 +220,9 @@ export async function completedSessions(db: AnyDb, opts: { from?: Date; limit?: 
   return db
     .select({
       id: revelateurSessions.id,
+      startedAt: revelateurSessions.startedAt,
       confirmedAt: revelateurSessions.confirmedAt,
+      hasOpenAnswer: sql<boolean>`coalesce(length(${revelateurSessions.openAnswer}), 0) > 0`,
       participantId: revelateurParticipants.id,
       firstName: revelateurParticipants.firstName,
       email: revelateurParticipants.email,

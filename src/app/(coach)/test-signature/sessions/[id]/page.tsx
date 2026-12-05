@@ -10,7 +10,7 @@ import { db } from "@/server/db";
 import { activityLog, revelateurDeliveries, revelateurResults, revelateurSessions } from "@/server/db/schema";
 import { requireCoach } from "@/server/dal";
 import { ResendReport } from "../../crm-actions";
-import { configText, DELIVERY_LABEL, fmtDate } from "../../labels";
+import { configText, DELIVERY_LABEL, fmtDate, fmtDuration } from "../../labels";
 
 export const metadata: Metadata = { title: "Passation · Le Révélateur" };
 
@@ -75,13 +75,44 @@ async function Session({ params }: { params: PageProps<"/test-signature/sessions
         )}
 
         <section className={box}>
+          <h2 className="text-sm font-semibold">Déroulé du test</h2>
+          <dl className="mt-3 grid grid-cols-[11rem_1fr] gap-y-1.5 text-sm">
+            <dt className="text-muted-foreground">Commencé le</dt>
+            <dd>{fmtDate(s.startedAt)}</dd>
+            <dt className="text-muted-foreground">Réponses confirmées le</dt>
+            <dd>{fmtDate(s.confirmedAt)}</dd>
+            <dt className="text-muted-foreground">Durée</dt>
+            <dd>{fmtDuration(s.startedAt, s.confirmedAt ?? s.lastActivityAt)}</dd>
+            <dt className="text-muted-foreground">Dernière activité</dt>
+            <dd>{fmtDate(s.lastActivityAt)}</dd>
+            <dt className="text-muted-foreground">Question ouverte</dt>
+            <dd>{s.openAnswer ? "Répondue (voir plus bas)" : "Sans réponse"}</dd>
+            {!d && s.status === "complete" && (
+              <>
+                <dt className="text-muted-foreground">Adresse</dt>
+                <dd className="text-warning">Jamais donnée : la personne est partie après avoir confirmé ses réponses.</dd>
+              </>
+            )}
+          </dl>
+        </section>
+
+        <section className={box}>
           <h2 className="text-sm font-semibold">Rapport</h2>
           {d ? (
             <dl className="mt-3 grid grid-cols-[8rem_1fr] gap-y-1.5 text-sm">
               <dt className="text-muted-foreground">Statut</dt>
               <dd>{DELIVERY_LABEL[d.status]}</dd>
+              <dt className="text-muted-foreground">Prénom</dt>
+              <dd>{d.firstName || "—"}</dd>
               <dt className="text-muted-foreground">Adresse</dt>
               <dd>{d.email}</dd>
+              <dt className="text-muted-foreground">Lien de confirmation</dt>
+              <dd>
+                {d.verifySends ? `envoyé le ${fmtDate(d.status === "awaiting_verification" ? d.updatedAt : d.createdAt)}` : "—"}
+                {d.verifySends > 1 ? ` · ${d.verifySends} envois` : ""}
+              </dd>
+              <dt className="text-muted-foreground">Adresse confirmée</dt>
+              <dd>{d.verifiedAt ? fmtDate(d.verifiedAt) : <span className="text-warning">Non : le lien n’a pas été ouvert</span>}</dd>
               <dt className="text-muted-foreground">Envoyé le</dt>
               <dd>{fmtDate(d.sentAt)}</dd>
               <dt className="text-muted-foreground">Tentatives</dt>
@@ -98,7 +129,7 @@ async function Session({ params }: { params: PageProps<"/test-signature/sessions
               <a href={`/test-signature/sessions/${id}/rapport`} target="_blank" rel="noopener" className="text-sm text-primary hover:underline">
                 Ouvrir le rapport PDF
               </a>
-              {d && d.status !== "awaiting_verification" && <ResendReport sessionId={id} />}
+              {d && d.status !== "sending" && <ResendReport sessionId={id} unconfirmed={d.status === "awaiting_verification"} />}
             </div>
           )}
         </section>
