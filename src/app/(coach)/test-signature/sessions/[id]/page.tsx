@@ -184,6 +184,9 @@ async function Session({ params }: { params: PageProps<"/test-signature/sessions
             ) : (
               <p className="mt-3 text-sm text-muted-foreground">Aucun e-mail enregistré pour cette adresse.</p>
             )}
+            <Link href={`/activite?q=${encodeURIComponent(d.email)}`} className="mt-3 inline-block text-sm text-primary hover:underline">
+              Toute l’activité de cette personne sur le site →
+            </Link>
             {d.status === "awaiting_verification" && (
               <p className="mt-3 text-sm">
                 Conclusion : le lien de confirmation a bien été envoyé, mais la personne ne l’a jamais ouvert. Le rapport part seulement après ce clic, ou si vous l’envoyez vous-même ci-dessus.

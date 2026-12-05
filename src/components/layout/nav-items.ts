@@ -37,9 +37,10 @@ export const navItems: readonly NavItem[] = [
     href: "/contacts",
     label: "Clients",
     icon: Users,
-    also: [],
+    also: ["/activite"],
     children: [
       { href: "/contacts", label: "Tous les contacts" },
+      { href: "/activite", label: "Activité du site" },
       { href: "/contacts/export", label: "Exporter (CSV)" },
     ],
   },

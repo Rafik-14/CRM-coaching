@@ -109,6 +109,11 @@ async function ContactDetail({
                 <Mail className="size-4" /> {contact.email}
               </a>
             )}
+            {contact.email && (
+              <Link href={`/activite?q=${encodeURIComponent(contact.email)}`} className="text-primary hover:underline">
+                Toute son activité sur le site
+              </Link>
+            )}
             {contact.phone && (
               <a href={`tel:${contact.phone}`} className="inline-flex items-center gap-1.5 hover:text-foreground">
                 <Phone className="size-4" /> {contact.phone}
