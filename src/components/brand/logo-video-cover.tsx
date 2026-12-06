@@ -20,7 +20,6 @@ export function LogoVideoCover() {
   const [muted, setMuted] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const backdrop = useRef<HTMLVideoElement>(null);
 
   const unmute = () => {
     const v = video.current;
@@ -74,28 +73,15 @@ export function LogoVideoCover() {
       className="absolute inset-0 z-10 cursor-pointer overflow-hidden bg-navy transition-transform ease-in-out will-change-transform"
       style={{ transform: leaving ? "translateY(-100%)" : "none", transitionDuration: `${SLIDE_MS}ms` }}
     >
-      {/* Behind: the same video, blurred, filling the bands when the panel is taller than the frame. */}
-      <video
-        ref={backdrop}
-        src="/brand/jg-intro.mp4"
-        muted
-        playsInline
-        preload="auto"
-        aria-hidden
-        className="absolute inset-0 size-full scale-125 object-cover blur-2xl brightness-[.55]"
-      />
-      {/* The video is 16:9 and the panel is nearly square: shown whole (nothing cropped), blurred copy fills the bands above and below. */}
+      {/* Square video made for this panel: it fills it; only the outer margin (background only) is trimmed. */}
       <video
         ref={video}
-        src="/brand/jg-intro.mp4"
+        src="/brand/jg-intro-square.mp4"
         playsInline
         preload="auto"
-        onPlay={() => { const b = backdrop.current; if (b) { b.currentTime = video.current!.currentTime; b.play().catch(() => {}); } }}
-        onTimeUpdate={() => { const b = backdrop.current, v = video.current; if (b && v && Math.abs(b.currentTime - v.currentTime) > 0.2) b.currentTime = v.currentTime; }}
         onEnded={() => setLeaving(true)}
         onError={() => setLeaving(true)}
-        className="absolute top-1/2 left-1/2 aspect-video max-h-full w-full max-w-none -translate-x-1/2 -translate-y-1/2 object-contain"
-        style={{ maskImage: "linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent)" }}
+        className="absolute inset-0 size-full object-cover"
       />
       {muted && (
         <button
