@@ -11,7 +11,8 @@ import { useEffect, useRef, useState } from "react";
  *   (not on small screens, not a second time, not with reduced motion);
  * - two sizes: 720 px for ordinary screens, 1080 px for large or high-density ones;
  * - it starts only once the browser can play it to the end without pausing. If that takes too long
- *   (slow connection), or if playback stalls, the cover slides away instead of freezing.
+ *   (slow connection), or if playback stalls, the cover slides away instead of freezing;
+ * - on a slow connection it is not downloaded at all: the bandwidth goes to the login.
  *
  * Sound: browsers refuse sound before the visitor has interacted with the page. It tries with sound; if
  * refused, it plays muted and the sound comes on at the first click or key press anywhere on the page, or
@@ -24,6 +25,25 @@ const POSTER = "/brand/intro/jg-intro-v3-poster.jpg";
 const SLIDE_MS = 900;
 const START_DEADLINE_MS = 6000; // from the page load: not playing by then -> no intro this time
 const STALL_MS = 1500; // a pause in playback longer than this -> leave instead of freezing
+
+const MIN_MBPS = 1.5;
+const SLOW_PAGE_MS = 4000; // the page itself took longer than this to arrive
+
+/** Slow connection, from the browser's own estimate (Chrome, Edge) and from how long this page took to load. */
+function slowConnection() {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; downlink?: number; effectiveType?: string } }).connection;
+  if (c?.saveData || (c?.effectiveType && c.effectiveType !== "4g") || (c?.downlink && c.downlink < MIN_MBPS)) return true;
+  const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return !!nav && nav.domComplete - nav.responseStart > SLOW_PAGE_MS;
+}
+
+/** Stops the download (pausing alone lets it continue). */
+function unload(v: HTMLVideoElement | null) {
+  if (!v?.hasAttribute("src")) return;
+  v.pause();
+  v.removeAttribute("src");
+  v.load();
+}
 
 export function LogoVideoCover() {
   const [gone, setGone] = useState(false);
@@ -72,6 +92,7 @@ export function LogoVideoCover() {
 
     // Fetch the video only after the page has loaded, at the size the panel needs.
     const begin = () => {
+      if (slowConnection()) return leave();
       v.preload = "auto";
       v.src = box.offsetWidth * (window.devicePixelRatio || 1) > 820 ? SRC_1080 : SRC_720;
       v.load();
@@ -79,6 +100,10 @@ export function LogoVideoCover() {
     };
     if (document.readyState === "complete") begin();
     else window.addEventListener("load", begin, { once: true });
+
+    // Logging in before the video has started: the login gets the bandwidth.
+    const onSubmit = () => { if (!started.current) leave(); };
+    window.addEventListener("submit", onSubmit, { capture: true });
 
     // The first interaction anywhere on the page counts as permission for sound.
     const onFirst = () => unmute();
@@ -88,12 +113,13 @@ export function LogoVideoCover() {
       clearTimeout(deadline);
       clearTimeout(stall);
       window.removeEventListener("load", begin);
+      window.removeEventListener("submit", onSubmit, { capture: true });
       window.removeEventListener("pointerdown", onFirst, { capture: true });
       window.removeEventListener("keydown", onFirst, { capture: true });
       v.removeEventListener("canplaythrough", start);
       v.removeEventListener("waiting", onWaiting);
       v.removeEventListener("playing", onPlaying);
-      v.pause();
+      unload(v);
     };
   }, []);
 
@@ -101,8 +127,9 @@ export function LogoVideoCover() {
     if (!leaving) return;
     // Seen only if it actually played (or was skipped while playing): a slow first visit gets another chance.
     if (started.current) try { sessionStorage.setItem(SEEN, "1"); } catch {}
-    video.current?.pause();
-    const id = setTimeout(() => setGone(true), SLIDE_MS);
+    if (started.current) video.current?.pause();
+    else unload(video.current);
+    const id = setTimeout(() => { unload(video.current); setGone(true); }, SLIDE_MS);
     return () => clearTimeout(id);
   }, [leaving]);
 

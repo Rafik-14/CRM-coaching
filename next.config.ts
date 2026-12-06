@@ -45,6 +45,9 @@ const nextConfig: NextConfig = {
     "/api/cron/**": ["./src/server/revelateur/report-fonts/*"],
   },
   experimental: {
+    // Going back to a CRM page seen less than 30 s ago shows it at once, without asking the server again.
+    // Saving something (server action that revalidates) empties this memory, so one's own changes always show.
+    staleTimes: { dynamic: 30 },
     // Documents are capped at 10 MB (see lib/validations/documents.ts); leave room for form overhead.
     serverActions: { bodySizeLimit: "11mb" },
     proxyClientMaxBodySize: "11mb",

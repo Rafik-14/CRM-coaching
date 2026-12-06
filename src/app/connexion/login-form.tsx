@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,10 @@ import { login, type LoginState } from "@/server/actions/auth";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
+  // Head start: wakes the server and the database while the address is being typed (see api/reveil).
+  useEffect(() => {
+    fetch("/api/reveil", { cache: "no-store" }).catch(() => {});
+  }, []);
   const emailError = state.fieldErrors?.email?.[0];
   const passwordError = state.fieldErrors?.password?.[0];
 

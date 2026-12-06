@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronDown, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronDown, ChevronsLeft, ChevronsRight, Loader2 } from "lucide-react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { navItems, type NavItem } from "./nav-items";
@@ -26,6 +26,20 @@ function subscribeOpen(cb: () => void) {
     window.removeEventListener("storage", cb);
   };
 }
+
+/** Small spinner on the clicked entry until its page arrives (appears after a short delay: fast pages never show it). */
+function LinkPending({ className }: { className?: string }) {
+  const { pending } = useLinkStatus();
+  return (
+    <Loader2
+      aria-hidden
+      className={cn("pointer-events-none size-3.5 shrink-0 opacity-0", pending && "animate-spin opacity-100 transition-opacity delay-100", className)}
+    />
+  );
+}
+
+/** A file download, not a page: never fetched in advance (each time, the server would build the file for nothing). */
+const prefetchFor = (href: string) => (href.endsWith("/export") ? false : undefined);
 
 /** Classes that only apply in one mode (variant `sb-compact` is declared in globals.css). */
 export const ONLY_WIDE = "sb-compact:hidden";
@@ -101,6 +115,7 @@ export function NavLinks({ loc, onNavigate, mobile }: { loc?: Loc; onNavigate?: 
               <Link href={href} onClick={onNavigate} aria-current={active && !current ? "page" : undefined} className={cn(row, "min-w-0 flex-1")}>
                 <Icon className={cn("size-4 shrink-0", active && "text-sidebar-primary")} />
                 <span className="truncate">{label}</span>
+                <LinkPending className="ml-auto" />
               </Link>
               {children.length > 0 && (
                 <button
@@ -120,14 +135,16 @@ export function NavLinks({ loc, onNavigate, mobile }: { loc?: Loc; onNavigate?: 
                   <li key={c.href}>
                     <Link
                       href={c.href}
+                      prefetch={prefetchFor(c.href)}
                       onClick={onNavigate}
                       aria-current={current === c.href ? "page" : undefined}
                       className={cn(
-                        "block truncate rounded-md px-2.5 py-1.5 text-[13px] text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                        "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                         current === c.href && "bg-sidebar-accent/70 font-medium text-sidebar-accent-foreground",
                       )}
                     >
-                      {c.label}
+                      <span className="truncate">{c.label}</span>
+                      <LinkPending className="ml-auto" />
                     </Link>
                   </li>
                 ))}
@@ -153,6 +170,7 @@ export function NavLinks({ loc, onNavigate, mobile }: { loc?: Loc; onNavigate?: 
                         <PopoverPrimitive.Close asChild key={c.href}>
                           <Link
                             href={c.href}
+                            prefetch={prefetchFor(c.href)}
                             aria-current={current === c.href ? "page" : undefined}
                             className={cn(
                               "block rounded-md px-2.5 py-1.5 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
@@ -175,6 +193,7 @@ export function NavLinks({ loc, onNavigate, mobile }: { loc?: Loc; onNavigate?: 
                   className={cn(row, ONLY_COMPACT, "justify-center px-0 py-2.5")}
                 >
                   <Icon className={cn("size-[18px] shrink-0", active && "text-sidebar-primary")} />
+                  <LinkPending className="absolute right-0.5 bottom-0.5 size-3" />
                 </Link>
               ))}
           </div>
