@@ -29,8 +29,8 @@ export default function CoachLayout({ children }: LayoutProps<"/">) {
       <div className="flex min-h-screen">
         {/* Desktop sidebar: always in place (no opening on mouse-over). Wide by default; the coach can make it
             compact (icons only) with the button at the bottom or Ctrl+B. */}
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar py-5 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex sb-compact:w-16">
-          <Link href="/tableau-de-bord" className="block px-[18px] pb-6 sb-compact:px-[13px]" aria-label="Accueil du CRM">
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-hidden bg-sidebar py-5 transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex sb-compact:w-16">
+          <Link href="/tableau-de-bord" className="block shrink-0 overflow-hidden px-[18px] pb-6 sb-compact:px-[13px]" aria-label="Accueil du CRM">
             <Brand labelClassName={ONLY_WIDE} />
           </Link>
           <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
@@ -42,7 +42,7 @@ export default function CoachLayout({ children }: LayoutProps<"/">) {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-1 px-3 pt-3 sb-compact:px-2">
             <div className="min-w-0 pb-2">
               <Suspense fallback={<Skeleton className="h-9 w-full" />}>
-                <NewContactButton className="w-full justify-start gap-3 overflow-hidden bg-ivory px-3 text-navy hover:bg-white sb-compact:justify-center sb-compact:px-0 sb-compact:text-[0px]" />
+                <NewContactButton className="w-full justify-start gap-3 overflow-hidden bg-ivory px-3 text-navy hover:bg-white dark:bg-navy dark:text-ivory dark:hover:bg-navy/85 sb-compact:justify-center sb-compact:px-0 sb-compact:text-[0px]" />
               </Suspense>
             </div>
             <Link
