@@ -50,7 +50,11 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "11mb",
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Login intro video: file names carry a version (…-v3-…), so a new video gets a new name; browsers keep these for a year.
+      { source: "/brand/intro/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    ];
   },
   async redirects() {
     // Link printed in the NFC business card's QR code and chip. Temporary (307) on purpose: browsers don't cache it,

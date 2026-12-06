@@ -6,13 +6,24 @@ import { useEffect, useRef, useState } from "react";
  * Login intro: the JG logo video plays over the right-hand panel, then the cover slides up and shows the
  * panel underneath. Plays once per browser tab; never with reduced motion or when the panel is hidden.
  *
- * Sound: browsers refuse to start a video with sound before the visitor has interacted with the page.
- * So it first tries with sound; if refused, it plays muted and the sound comes on at the first click or
- * key press anywhere on the page (typing the e-mail counts), or with the « Activer le son » button.
- * Clicking the video while the sound is on skips it.
+ * Loading, so the page never waits on the video:
+ * - the video file is only requested once the page itself has finished loading, and only when it will play
+ *   (not on small screens, not a second time, not with reduced motion);
+ * - two sizes: 720 px for ordinary screens, 1080 px for large or high-density ones;
+ * - it starts only once the browser can play it to the end without pausing. If that takes too long
+ *   (slow connection), or if playback stalls, the cover slides away instead of freezing.
+ *
+ * Sound: browsers refuse sound before the visitor has interacted with the page. It tries with sound; if
+ * refused, it plays muted and the sound comes on at the first click or key press anywhere on the page, or
+ * with the « Activer le son » button. Clicking the video while the sound is on skips it.
  */
 const SEEN = "jg-login-intro-seen";
+const SRC_720 = "/brand/intro/jg-intro-v3-720.mp4";
+const SRC_1080 = "/brand/intro/jg-intro-v3-1080.mp4";
+const POSTER = "/brand/intro/jg-intro-v3-poster.jpg";
 const SLIDE_MS = 900;
+const START_DEADLINE_MS = 6000; // from the page load: not playing by then -> no intro this time
+const STALL_MS = 1500; // a pause in playback longer than this -> leave instead of freezing
 
 export function LogoVideoCover() {
   const [gone, setGone] = useState(false);
@@ -20,13 +31,14 @@ export function LogoVideoCover() {
   const [muted, setMuted] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const started = useRef(false);
 
   const unmute = () => {
     const v = video.current;
     if (!v || !v.muted) return;
     v.muted = false;
     setMuted(false);
-    if (v.paused) v.play().catch(() => {});
+    if (v.paused && started.current) v.play().catch(() => {});
   };
 
   useEffect(() => {
@@ -39,27 +51,57 @@ export function LogoVideoCover() {
       const id = requestAnimationFrame(() => setGone(true));
       return () => cancelAnimationFrame(id);
     }
-    v.muted = false;
-    v.play().catch(() => {
-      v.muted = true;
-      setMuted(true);
-      v.play().catch(() => setLeaving(true));
-    });
+
+    let deadline = 0, stall = 0;
+    const leave = () => setLeaving(true);
+    const start = () => {
+      if (started.current) return;
+      started.current = true;
+      clearTimeout(deadline);
+      v.play().catch(() => {
+        v.muted = true;
+        setMuted(true);
+        v.play().catch(leave);
+      });
+    };
+    const onWaiting = () => { if (started.current) { clearTimeout(stall); stall = window.setTimeout(leave, STALL_MS); } };
+    const onPlaying = () => clearTimeout(stall);
+    v.addEventListener("canplaythrough", start);
+    v.addEventListener("waiting", onWaiting);
+    v.addEventListener("playing", onPlaying);
+
+    // Fetch the video only after the page has loaded, at the size the panel needs.
+    const begin = () => {
+      v.preload = "auto";
+      v.src = box.offsetWidth * (window.devicePixelRatio || 1) > 820 ? SRC_1080 : SRC_720;
+      v.load();
+      deadline = window.setTimeout(() => { if (!started.current) leave(); }, START_DEADLINE_MS);
+    };
+    if (document.readyState === "complete") begin();
+    else window.addEventListener("load", begin, { once: true });
+
     // The first interaction anywhere on the page counts as permission for sound.
     const onFirst = () => unmute();
     window.addEventListener("pointerdown", onFirst, { capture: true });
     window.addEventListener("keydown", onFirst, { capture: true });
     return () => {
-      v.pause();
+      clearTimeout(deadline);
+      clearTimeout(stall);
+      window.removeEventListener("load", begin);
       window.removeEventListener("pointerdown", onFirst, { capture: true });
       window.removeEventListener("keydown", onFirst, { capture: true });
+      v.removeEventListener("canplaythrough", start);
+      v.removeEventListener("waiting", onWaiting);
+      v.removeEventListener("playing", onPlaying);
+      v.pause();
     };
   }, []);
 
   useEffect(() => {
     if (!leaving) return;
-    // Seen once it has played (or been skipped): marked here, not at start, so a re-run of the effect still plays.
-    try { sessionStorage.setItem(SEEN, "1"); } catch {}
+    // Seen only if it actually played (or was skipped while playing): a slow first visit gets another chance.
+    if (started.current) try { sessionStorage.setItem(SEEN, "1"); } catch {}
+    video.current?.pause();
     const id = setTimeout(() => setGone(true), SLIDE_MS);
     return () => clearTimeout(id);
   }, [leaving]);
@@ -76,9 +118,10 @@ export function LogoVideoCover() {
       {/* Square video made for this panel: it fills it; only the outer margin (background only) is trimmed. */}
       <video
         ref={video}
-        src="/brand/jg-intro-square.mp4"
+        poster={POSTER}
         playsInline
-        preload="auto"
+        preload="none"
+        disableRemotePlayback
         onEnded={() => setLeaving(true)}
         onError={() => setLeaving(true)}
         className="absolute inset-0 size-full object-cover"
