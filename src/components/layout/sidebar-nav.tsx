@@ -139,7 +139,7 @@ export function NavLinks({ loc, onNavigate, mobile }: { loc?: Loc; onNavigate?: 
                       onClick={onNavigate}
                       aria-current={current === c.href ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                        "flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                         current === c.href && "bg-sidebar-accent/70 font-medium text-sidebar-accent-foreground",
                       )}
                     >
@@ -220,7 +220,7 @@ export function SidebarToggle() {
       type="button"
       onClick={flip}
       title="Réduire ou agrandir le menu (Ctrl+B)"
-      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/70 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground sb-compact:justify-center sb-compact:px-0"
+      className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground sb-compact:justify-center sb-compact:px-0"
     >
       <ChevronsLeft className={cn("size-4 shrink-0", ONLY_WIDE)} />
       <ChevronsRight className={cn("size-4 shrink-0", ONLY_COMPACT)} />

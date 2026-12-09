@@ -29,7 +29,6 @@ export const navItems: readonly NavItem[] = [
       { href: "/calendrier", label: "Calendrier" },
       { href: "/taches", label: "Tâches" },
       { href: "/mes-evenements", label: "Événements" },
-      { href: "/mes-evenements/nouveau", label: "Nouvel événement" },
     ],
   },
   { href: "/pipeline", label: "Pipeline", icon: Columns3, also: [], children: [] },
@@ -41,7 +40,6 @@ export const navItems: readonly NavItem[] = [
     children: [
       { href: "/contacts", label: "Tous les contacts" },
       { href: "/activite", label: "Activité du site" },
-      { href: "/contacts/export", label: "Exporter (CSV)" },
     ],
   },
   {

@@ -11,7 +11,7 @@ import { GlobalSearch } from "@/components/layout/global-search";
 import { NotificationsMenu } from "@/components/layout/notifications-menu";
 import { NewContactButton } from "@/components/new-contact-button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { CRM_STYLE_SCRIPT, CrmStyleSwitcher } from "@/components/layout/crm-style";
+import { CRM_STYLE_SCRIPT, CrmStyleScope } from "@/components/layout/crm-style";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -26,6 +26,7 @@ export default function CoachLayout({ children }: LayoutProps<"/">) {
     <ThemeProvider>
       {/* Saved menu mode (wide / compact) applied before the first paint. */}
       <script dangerouslySetInnerHTML={{ __html: SIDEBAR_MODE_SCRIPT + CRM_STYLE_SCRIPT }} />
+      <CrmStyleScope />
       <div className="flex min-h-screen">
         {/* Desktop sidebar: always in place (no opening on mouse-over). Wide by default; the coach can make it
             compact (icons only) with the button at the bottom or Ctrl+B. */}
@@ -42,7 +43,7 @@ export default function CoachLayout({ children }: LayoutProps<"/">) {
           <div className="grid grid-cols-[minmax(0,1fr)] gap-1 px-3 pt-3 sb-compact:px-2">
             <div className="min-w-0 pb-2">
               <Suspense fallback={<Skeleton className="h-9 w-full" />}>
-                <NewContactButton className="w-full justify-start gap-3 overflow-hidden bg-ivory px-3 text-navy hover:bg-white dark:bg-navy dark:text-ivory dark:hover:bg-navy/85 sb-compact:justify-center sb-compact:px-0 sb-compact:text-[0px]" />
+                <NewContactButton className="w-full justify-start gap-3 overflow-hidden bg-navy px-3 text-ivory hover:bg-navy/85 dark:bg-ivory dark:text-navy dark:hover:bg-white sb-compact:justify-center sb-compact:px-0 sb-compact:text-[0px]" />
               </Suspense>
             </div>
             <Link
@@ -61,7 +62,6 @@ export default function CoachLayout({ children }: LayoutProps<"/">) {
             <MobileNav />
             <GlobalSearch />
             <div className="ml-auto flex items-center gap-1">
-              <CrmStyleSwitcher />
               <ThemeToggle />
               <Suspense fallback={<Skeleton className="size-9 rounded-full" />}>
                 <NotificationsMenu />

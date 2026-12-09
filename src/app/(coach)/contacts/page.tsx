@@ -27,11 +27,12 @@ export default function ContactsPage({ searchParams }: PageProps<"/contacts">) {
         </Suspense>
       </PageHeader>
       <div className="grid gap-6">
-        <Suspense fallback={<Skeleton className="h-[28rem] rounded-2xl" />}>
-          <ContactsList searchParams={searchParams} />
-        </Suspense>
+        {/* Key figures first: read at a glance before the list (Jérémy, Dec. 2026). */}
         <Suspense fallback={<div className="grid gap-4 sm:grid-cols-3"><Skeleton className="h-32" /><Skeleton className="h-32" /><Skeleton className="h-32" /></div>}>
           <ContactKpis />
+        </Suspense>
+        <Suspense fallback={<Skeleton className="h-[28rem] rounded-2xl" />}>
+          <ContactsList searchParams={searchParams} />
         </Suspense>
       </div>
     </>

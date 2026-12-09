@@ -153,22 +153,20 @@
   --chart-3: color-mix(in oklab, var(--jg-teal) 55%, var(--jg-white));
   --chart-4: color-mix(in oklab, var(--jg-navy) 45%, var(--jg-white));
   --chart-5: color-mix(in oklab, var(--jg-navy) 75%, var(--jg-white));
-  /* Dark theme: the menu takes the opposite surface (white), like the navy menu in the light theme. */
-  --sidebar: var(--jg-white);
-  --sidebar-foreground: color-mix(in oklab, var(--jg-anthracite) 82%, white);
-  --sidebar-primary: var(--jg-gold-ink);
-  --sidebar-primary-foreground: var(--jg-white);
-  --sidebar-accent: color-mix(in oklab, var(--jg-navy) 7%, white);
-  --sidebar-accent-foreground: var(--jg-navy);
-  --sidebar-border: #e6e3dc;
-  --sidebar-ring: var(--jg-gold-ink);
+  /* Dark theme: the menu is dark too (one theme for the whole CRM, Jérémy, Dec. 2026), a shade deeper than the page. */
+  --sidebar: color-mix(in oklab, var(--jg-navy) 66%, black);
+  --sidebar-foreground: color-mix(in oklab, var(--jg-ivory) 80%, var(--jg-navy));
+  --sidebar-primary: var(--jg-gold);
+  --sidebar-primary-foreground: var(--jg-navy);
+  --sidebar-accent: color-mix(in oklab, var(--jg-navy) 88%, var(--jg-white));
+  --sidebar-accent-foreground: var(--jg-white);
+  --sidebar-border: color-mix(in oklab, var(--jg-navy) 80%, var(--jg-white));
+  --sidebar-ring: var(--jg-gold);
 }
 
-/* Sidebar monogram: white on a dark menu, navy on a white menu (dark theme, « clair », « éditorial »). */
-.dark .bg-sidebar .jg-mono-on-dark,
+/* Sidebar monogram: white on a dark menu (dark theme), navy on a white menu (« clair », « éditorial », light theme). */
 :root[data-crm-style="clair"]:not(.dark) .bg-sidebar .jg-mono-on-dark,
 :root[data-crm-style="editorial"]:not(.dark) .bg-sidebar .jg-mono-on-dark { display: none; }
-.dark .bg-sidebar .jg-mono-on-light,
 :root[data-crm-style="clair"]:not(.dark) .bg-sidebar .jg-mono-on-light,
 :root[data-crm-style="editorial"]:not(.dark) .bg-sidebar .jg-mono-on-light { display: block; }
 
@@ -178,7 +176,6 @@
 :root { --sb-thumb: color-mix(in oklab, var(--jg-navy) 30%, transparent); --sb-thumb-hover: color-mix(in oklab, var(--jg-navy) 50%, transparent); }
 .dark { --sb-thumb: color-mix(in oklab, var(--jg-ivory) 28%, transparent); --sb-thumb-hover: color-mix(in oklab, var(--jg-ivory) 46%, transparent); }
 :root:not(.dark) .bg-sidebar { --sb-thumb: color-mix(in oklab, var(--jg-ivory) 24%, transparent); --sb-thumb-hover: color-mix(in oklab, var(--jg-ivory) 42%, transparent); }
-.dark .bg-sidebar,
 :root[data-crm-style="clair"]:not(.dark) .bg-sidebar,
 :root[data-crm-style="editorial"]:not(.dark) .bg-sidebar { --sb-thumb: color-mix(in oklab, var(--jg-navy) 22%, transparent); --sb-thumb-hover: color-mix(in oklab, var(--jg-navy) 40%, transparent); }
 @supports (-moz-appearance: none) {
@@ -810,8 +807,8 @@ html.rs-locked, html.rs-locked body { overflow: hidden; }
 
 
 /* ------------------------------------------------------------------------------------------------------------
-   CRM style versions (restyle v5, to compare on staging; the chosen one becomes the default and the others go).
-   Set on <html data-crm-style="…"> by components/layout/crm-style.tsx, light theme only (dark mode unchanged).
+   CRM style versions (restyle v5). « clair » was chosen (Dec. 2026) and is always set on <html data-crm-style>
+   by components/layout/crm-style.tsx; the other versions are kept below for reference only.
    « jg » (no attribute) = the current navy / gold look.
    ------------------------------------------------------------------------------------------------------------ */
 
@@ -823,13 +820,13 @@ html.rs-locked, html.rs-locked body { overflow: hidden; }
   --border: #ebe9e4;
   --radius: 0.75rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: color-mix(in oklab, var(--jg-anthracite) 80%, white);
+  --sidebar-foreground: var(--jg-anthracite);
   --sidebar-primary: var(--jg-gold-ink, #8a6a2f);
   --sidebar-accent: color-mix(in oklab, var(--jg-navy) 6%, white);
   --sidebar-accent-foreground: var(--jg-navy);
   --sidebar-border: #ebe9e4;
 }
-:root[data-crm-style="clair"]:not(.dark) aside.bg-sidebar { border-right: 1px solid var(--sidebar-border); }
+:root[data-crm-style="clair"] aside.bg-sidebar { border-right: 1px solid var(--sidebar-border); }
 :root[data-crm-style="clair"]:not(.dark) aside.bg-sidebar img[src*="monogram-white"] { filter: invert(14%) sepia(30%) saturate(1200%) hue-rotate(185deg); }
 :root[data-crm-style="clair"] main .rounded-xl.border.bg-card { border-radius: 1rem; box-shadow: 0 1px 2px rgb(23 37 54 / 0.04), 0 4px 16px -8px rgb(23 37 54 / 0.08); }
 :root[data-crm-style="clair"] main { padding-top: 2.5rem; }

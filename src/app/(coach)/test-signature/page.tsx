@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CalendarCheck2, ClipboardCheck, MailWarning, MessageSquareText, PhoneCall, Search } from "lucide-react";
+import { CalendarCheck2, ClipboardCheck, Download, MailWarning, MessageSquareText, PhoneCall, Search } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { StatCard } from "@/components/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -19,13 +18,19 @@ export const metadata: Metadata = { title: "Le Révélateur" };
 type SP = PageProps<"/test-signature">["searchParams"];
 
 /**
- * The test's CRM (annexe 07): the three counters first, each opening its list; the configuration
- * distribution; admin alerts; one search box (first name or e-mail).
+ * The test's CRM (annexe 07). Layout (Dec. 2026, Jérémy found the page too dense): the four counters are the
+ * tabs of the list (each shows its number and opens its list); one bar for the period and the search; the list
+ * in the main column, with the configuration chart and the alerts beside it at the top (under the tabs on phones);
+ * the exports in the page header.
  */
 export default function RevelateurCrmPage({ searchParams }: PageProps<"/test-signature">) {
   return (
     <>
-      <PageHeader title="Le Révélateur" description="Test Signature JG® : tests réalisés, rappels à effectuer, appels découverte" />
+      <PageHeader title="Le Révélateur" description="Test Signature JG® : tests réalisés, rappels à effectuer, appels découverte">
+        <Suspense fallback={<Skeleton className="h-9 w-40" />}>
+          <Exports searchParams={searchParams} />
+        </Suspense>
+      </PageHeader>
       <Suspense fallback={<Skeleton className="h-[32rem] rounded-2xl" />}>
         <Dashboard searchParams={searchParams} />
       </Suspense>
@@ -33,58 +38,94 @@ export default function RevelateurCrmPage({ searchParams }: PageProps<"/test-sig
   );
 }
 
-async function Dashboard({ searchParams }: { searchParams: SP }) {
-  await requireCoach();
+async function readPeriod(searchParams: SP) {
   const p = await searchParams;
   const periodKey = typeof p.periode === "string" ? p.periode : "tout";
-  const period = PERIODS.find((x) => x.key === periodKey) ?? PERIODS[0];
+  return { p, period: PERIODS.find((x) => x.key === periodKey) ?? PERIODS[0] };
+}
+
+async function Exports({ searchParams }: { searchParams: SP }) {
+  const { period } = await readPeriod(searchParams);
+  const qs = period.key !== "tout" ? `&periode=${period.key}` : "";
+  return (
+    <>
+      <Button variant="outline" size="sm" asChild>
+        <a href={`/test-signature/export?format=xlsx${qs}`}>
+          <Download /> XLSX
+        </a>
+      </Button>
+      <Button variant="outline" size="sm" asChild>
+        <a href={`/test-signature/export?format=pdf${qs}`}>
+          <Download /> PDF
+        </a>
+      </Button>
+    </>
+  );
+}
+
+const TABS = [
+  { vue: "tests", label: "Tests réalisés", icon: ClipboardCheck, detail: "Sessions terminées", tone: "text-primary" },
+  { vue: "rappels", label: "Rappels à effectuer", icon: PhoneCall, detail: "Demandes en attente", tone: "text-warning" },
+  { vue: "rdv", label: "Appels découverte", icon: CalendarCheck2, detail: "Rendez-vous à venir", tone: "text-success" },
+  { vue: "relances", label: "Rapports à relancer", icon: MailWarning, detail: "Adresse non confirmée", tone: "text-warning" },
+] as const;
+
+async function Dashboard({ searchParams }: { searchParams: SP }) {
+  await requireCoach();
+  const { p, period } = await readPeriod(searchParams);
   const from = periodStart(period.days);
-  const vue = typeof p.vue === "string" ? p.vue : null;
   const q = typeof p.q === "string" ? p.q : "";
+  const vue = typeof p.vue === "string" && TABS.some((t) => t.vue === p.vue) ? p.vue : "tests";
   const link = (extra: Record<string, string>) => `?${new URLSearchParams({ ...(period.key !== "tout" ? { periode: period.key } : {}), ...extra })}`;
 
   const [c, dist, alertList] = await Promise.all([counters(db, { from }), configurationDistribution(db, from), alerts(db)]);
   const total = dist.reduce((n, d) => n + d.n, 0);
+  const count: Record<(typeof TABS)[number]["vue"], number> = { tests: c.tests, rappels: c.callbacks, rdv: c.calls, relances: c.followUps };
 
   return (
-    <div className="grid gap-6">
-      {/* The three priority counters (annexe 07 §1.1) + reports to follow up, clickable */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Link href={link({ vue: "tests" })} className="rounded-xl ring-primary focus-visible:ring-2">
-          <StatCard label="Tests réalisés" value={c.tests} icon={ClipboardCheck} detail="Sessions terminées (pas des personnes uniques)" />
-        </Link>
-        <Link href={link({ vue: "rappels" })} className="rounded-xl ring-primary focus-visible:ring-2">
-          <StatCard label="Rappels à effectuer" value={c.callbacks} icon={PhoneCall} accent="warning" detail="Demandes explicites en attente" />
-        </Link>
-        <Link href={link({ vue: "rdv" })} className="rounded-xl ring-primary focus-visible:ring-2">
-          <StatCard label="Appels découverte réservés" value={c.calls} icon={CalendarCheck2} accent="success" detail="Rendez-vous confirmés à venir" />
-        </Link>
-        <Link href={link({ vue: "relances" })} className="rounded-xl ring-primary focus-visible:ring-2">
-          <StatCard label="Rapports à relancer" value={c.followUps} icon={MailWarning} accent="warning" detail="Adresse non confirmée ou jamais donnée" />
-        </Link>
-      </div>
+    <div className="grid gap-5">
+      {/* The counters are the tabs of the list below (annexe 07 §1.1). */}
+      <nav aria-label="Listes du Révélateur" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {TABS.map((t) => {
+          const on = !q && vue === t.vue;
+          return (
+            <Link
+              key={t.vue}
+              href={link({ vue: t.vue })}
+              aria-current={on ? "page" : undefined}
+              className={cn(
+                "group flex items-center gap-3 rounded-xl border bg-card px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                on ? "border-primary/60 ring-1 ring-primary/40" : "border-border hover:border-foreground/25 hover:bg-muted/40",
+              )}
+            >
+              <t.icon className={cn("size-5 shrink-0", t.tone)} />
+              <span className="min-w-0 flex-1">
+                <span className={cn("block truncate text-sm font-medium", !on && "text-muted-foreground group-hover:text-foreground")}>{t.label}</span>
+                <span className="block truncate text-xs text-muted-foreground">{t.detail}</span>
+              </span>
+              <span className="text-2xl font-semibold tabular-nums">{count[t.vue]}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
+      {/* One bar: period on the left, search on the right */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Période" className="flex flex-wrap gap-1.5 text-sm">
+        <nav aria-label="Période" className="flex flex-wrap gap-1 rounded-lg bg-muted/60 p-1 text-sm">
           {PERIODS.map((x) => (
             <Link
               key={x.key}
-              href={`?${new URLSearchParams({ ...(x.key !== "tout" ? { periode: x.key } : {}), ...(vue ? { vue } : {}) })}`}
-              className={cn("rounded-md border px-2.5 py-1", x.key === period.key ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground")}
+              href={`?${new URLSearchParams({ ...(x.key !== "tout" ? { periode: x.key } : {}), vue })}`}
+              aria-current={x.key === period.key ? "true" : undefined}
+              className={cn(
+                "rounded-md px-2.5 py-1",
+                x.key === period.key ? "bg-card font-medium text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground",
+              )}
             >
               {x.label}
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Exporter :</span>
-          <a href={`/test-signature/export?format=xlsx${period.key !== "tout" ? `&periode=${period.key}` : ""}`} className="rounded-md border border-border px-2.5 py-1 hover:border-primary">
-            XLSX
-          </a>
-          <a href={`/test-signature/export?format=pdf${period.key !== "tout" ? `&periode=${period.key}` : ""}`} className="rounded-md border border-border px-2.5 py-1 hover:border-primary">
-            PDF
-          </a>
-        </div>
         <form className="flex items-center gap-2" action="">
           {period.key !== "tout" && <input type="hidden" name="periode" value={period.key} />}
           <Input name="q" defaultValue={q} placeholder="Prénom ou adresse e-mail" className="h-9 w-64" aria-label="Rechercher un participant" />
@@ -94,40 +135,60 @@ async function Dashboard({ searchParams }: { searchParams: SP }) {
         </form>
       </div>
 
-      {/* Admin alerts: red = blocking, orange = to handle, green = normal (never e-mailed) */}
-      <ul className="grid gap-2">
-        {alertList.map((a, i) => (
-          <li
-            key={i}
-            className={cn(
-              "rounded-lg border px-4 py-2.5 text-sm",
-              a.level === "red" && "border-destructive/40 bg-destructive/10 text-destructive",
-              a.level === "orange" && "border-warning/40 bg-warning/10",
-              a.level === "green" && "border-success/30 bg-success/5 text-muted-foreground",
-            )}
-          >
-            {a.href ? <Link href={link({ vue: a.href.replace("?vue=", "") })}>{a.text}</Link> : a.text}
-          </li>
-        ))}
-      </ul>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
+        <aside className="grid gap-5 xl:sticky xl:top-24 xl:order-last">
+          {/* Configuration distribution (§3.2 / §13): five exclusive categories */}
+          <section className="rounded-xl border border-border bg-card p-5">
+            <h2 className="text-sm font-semibold">Répartition des configurations</h2>
+            <p className="text-xs text-muted-foreground">{period.label}</p>
+            <ul className="mt-4 grid gap-3">
+              {dist.map((d) => (
+                <li key={d.code} className="grid gap-1 text-sm">
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="min-w-0 truncate">{d.label}</span>
+                    <span className="tabular-nums">{d.n}</span>
+                  </span>
+                  <span className="h-2 overflow-hidden rounded-full bg-muted">
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${total ? (d.n / total) * 100 : 0}%` }} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-      {q ? <SearchResults q={q} /> : vue === "rappels" ? <Callbacks from={from} /> : vue === "rdv" ? <Calls from={from} /> : vue === "relances" ? <FollowUps from={from} /> : <Tests from={from} />}
+          {/* Admin alerts: red = blocking, orange = to handle, green = normal (never e-mailed) */}
+          {alertList.length > 0 && (
+            <section className="rounded-xl border border-border bg-card p-5">
+              <h2 className="text-sm font-semibold">À surveiller</h2>
+              <ul className="mt-3 grid gap-2">
+                {alertList.map((a, i) => (
+                  <li
+                    key={i}
+                    className={cn(
+                      "rounded-lg border px-3 py-2 text-sm",
+                      a.level === "red" && "border-destructive/40 bg-destructive/10 text-destructive",
+                      a.level === "orange" && "border-warning/40 bg-warning/10",
+                      a.level === "green" && "border-success/30 bg-success/5 text-muted-foreground",
+                    )}
+                  >
+                    {a.href ? (
+                      <Link href={link({ vue: a.href.replace("?vue=", "") })} className="hover:underline">
+                        {a.text}
+                      </Link>
+                    ) : (
+                      a.text
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </aside>
 
-      {/* Configuration distribution (§3.2 / §13): five exclusive categories */}
-      <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-sm font-semibold">Répartition des configurations · {period.label.toLowerCase()}</h2>
-        <ul className="mt-4 grid gap-2.5">
-          {dist.map((d) => (
-            <li key={d.code} className="grid grid-cols-[13rem_1fr_3rem] items-center gap-3 text-sm">
-              <span>{d.label}</span>
-              <span className="h-2 overflow-hidden rounded-full bg-muted">
-                <span className="block h-full rounded-full bg-primary" style={{ width: `${total ? (d.n / total) * 100 : 0}%` }} />
-              </span>
-              <span className="text-right tabular-nums">{d.n}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <div className="min-w-0">
+          {q ? <SearchResults q={q} /> : vue === "rappels" ? <Callbacks from={from} /> : vue === "rdv" ? <Calls from={from} /> : vue === "relances" ? <FollowUps from={from} /> : <Tests from={from} />}
+        </div>
+      </div>
     </div>
   );
 }
