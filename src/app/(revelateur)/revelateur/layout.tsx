@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { Fragment_Mono } from "next/font/google";
 import { CinemaWorld } from "@/components/revelateur/cinema/world";
 import { SiteTheme } from "@/components/site/site-theme";
+import { SiteAnalytics } from "@/components/site/site-analytics";
 
 // Mono labels of the experience (counters, series, scale numerals). Self-hosted by next/font.
 const mono = Fragment_Mono({ variable: "--font-film", subsets: ["latin"], weight: "400", display: "swap" });
@@ -17,6 +19,10 @@ export default function RevelateurLayout({ children }: { children: React.ReactNo
       <main id="contenu" className="relative z-10">
         {children}
       </main>
+      {/* Visit statistics (Vercel Web Analytics); Suspense: it reads the page address. */}
+      <Suspense fallback={null}>
+        <SiteAnalytics />
+      </Suspense>
     </div>
   );
 }

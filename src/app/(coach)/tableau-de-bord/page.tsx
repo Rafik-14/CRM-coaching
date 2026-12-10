@@ -247,11 +247,17 @@ async function RevelateurStrip() {
         <Link href="/test-signature" className="text-[11px] font-semibold tracking-wider text-primary uppercase hover:underline">
           Le Révélateur
         </Link>
-        <div className="flex flex-wrap gap-6">
+        {/* Each counter is a button that opens its list (Jérémy did not see they were clickable). */}
+        <div className="flex flex-wrap gap-2">
           {items.map((i) => (
-            <Link key={i.label} href={i.href} className="group flex items-baseline gap-2">
-              <span className="text-2xl font-semibold tabular-nums">{i.n}</span>
+            <Link
+              key={i.label}
+              href={i.href}
+              className="group inline-flex items-center gap-2.5 rounded-lg border border-border bg-background px-3.5 py-2 shadow-xs transition-colors hover:border-foreground/25 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <span className="text-xl font-semibold tabular-nums">{i.n}</span>
               <span className="text-sm text-muted-foreground group-hover:text-foreground">{i.label}</span>
+              <ArrowUpRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
             </Link>
           ))}
         </div>

@@ -52,7 +52,27 @@ export function CallbackActions({ id, status }: { id: string; status: string }) 
 }
 
 /** Re-send the same report, optionally to a corrected address (v2.0 §4: no new test, no recalculation). */
-export function ResendReport({ sessionId }: { sessionId: string }) {
+/** One click: sends the report to the address the person typed, without waiting for them to confirm it. */
+export function SendUnconfirmed({ sessionId }: { sessionId: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          const r = await resendReport(sessionId, "");
+          (r.ok ? toast.success : toast.error)(r.message);
+        })
+      }
+    >
+      {pending ? "Envoi…" : "Envoyer le rapport"}
+    </Button>
+  );
+}
+
+export function ResendReport({ sessionId, unconfirmed }: { sessionId: string; unconfirmed?: boolean }) {
   const [pending, start] = useTransition();
   const [email, setEmail] = useState("");
   return (
@@ -69,7 +89,7 @@ export function ResendReport({ sessionId }: { sessionId: string }) {
     >
       <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Nouvelle adresse (facultatif)" className="h-8 w-60" />
       <Button size="sm" type="submit" disabled={pending}>
-        {email ? "Corriger et renvoyer" : "Renvoyer le rapport"}
+        {email ? (unconfirmed ? "Corriger et envoyer" : "Corriger et renvoyer") : unconfirmed ? "Envoyer sans attendre la confirmation" : "Renvoyer le rapport"}
       </Button>
     </form>
   );

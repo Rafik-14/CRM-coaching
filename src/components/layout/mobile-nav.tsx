@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Brand } from "./brand";
-import { SidebarNav } from "./sidebar-nav";
+import { NavLinks, SidebarNav } from "./sidebar-nav";
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
@@ -17,14 +17,16 @@ export function MobileNav() {
           <Menu />
         </Button>
       </SheetTrigger>
-      {/* Same navy surface as the desktop sidebar, in both themes */}
+      {/* Same surface as the desktop sidebar: navy in the light theme, white in the dark theme */}
       <SheetContent side="left" className="w-64 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground">
         <SheetHeader className="border-b border-sidebar-border p-5">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <Brand />
         </SheetHeader>
         <div className="pt-3">
-          <SidebarNav onNavigate={() => setOpen(false)} />
+          <Suspense fallback={<NavLinks mobile />}>
+            <SidebarNav mobile onNavigate={() => setOpen(false)} />
+          </Suspense>
         </div>
       </SheetContent>
     </Sheet>

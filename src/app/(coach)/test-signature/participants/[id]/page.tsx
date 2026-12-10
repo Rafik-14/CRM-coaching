@@ -37,9 +37,14 @@ async function Participant({ params }: { params: PageProps<"/test-signature/part
   return (
     <>
       <PageHeader title={p.firstName || p.email} description="Participant au Test Signature JG® · fiche consultable, pas une autorisation de contact">
-        <Link href="/test-signature" className="text-sm text-primary hover:underline">
-          ← Le Révélateur
-        </Link>
+        <div className="flex gap-4 text-sm">
+          <Link href={`/activite?q=${encodeURIComponent(p.email)}`} className="text-primary hover:underline">
+            Toute son activité sur le site
+          </Link>
+          <Link href="/test-signature" className="text-primary hover:underline">
+            ← Le Révélateur
+          </Link>
+        </div>
       </PageHeader>
       <div className="grid gap-5 lg:grid-cols-2">
         <section className={box}>

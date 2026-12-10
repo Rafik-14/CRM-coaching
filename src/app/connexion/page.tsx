@@ -3,6 +3,7 @@ import Image from "next/image";
 import { LoginForm } from "./login-form";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import portrait from "@/assets/brand/jg-portrait.webp";
+import { LogoVideoCover } from "@/components/brand/logo-video-cover";
 
 export const metadata: Metadata = { title: "Connexion" };
 
@@ -51,6 +52,7 @@ export default function LoginPage() {
             Contacts, accompagnements, séances et Méthode JG® : tout au même endroit.
           </p>
         </div>
+        <LogoVideoCover />
       </aside>
     </main>
   );

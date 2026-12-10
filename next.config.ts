@@ -45,12 +45,19 @@ const nextConfig: NextConfig = {
     "/api/cron/**": ["./src/server/revelateur/report-fonts/*"],
   },
   experimental: {
+    // Going back to a CRM page seen less than 30 s ago shows it at once, without asking the server again.
+    // Saving something (server action that revalidates) empties this memory, so one's own changes always show.
+    staleTimes: { dynamic: 30 },
     // Documents are capped at 10 MB (see lib/validations/documents.ts); leave room for form overhead.
     serverActions: { bodySizeLimit: "11mb" },
     proxyClientMaxBodySize: "11mb",
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Login intro video: file names carry a version (…-v3-…), so a new video gets a new name; browsers keep these for a year.
+      { source: "/brand/intro/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+    ];
   },
   async redirects() {
     // Link printed in the NFC business card's QR code and chip. Temporary (307) on purpose: browsers don't cache it,
