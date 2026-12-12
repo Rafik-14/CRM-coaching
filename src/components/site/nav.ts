@@ -12,27 +12,52 @@ export const SITE_NAV = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
-/** Desktop: these pages sit in the « Plus » menu (ten pages don't fit on one line); phones list them all. */
-/** « À propos » stays in the bar, between Transformations and Contact (« MODIFICATIONS 3.0 »). */
-export const DESKTOP_MORE: readonly string[] = ["/evenements", "/le-chant-du-merle"];
-/**
- * Since Le Révélateur has its own tab (26 Nov.), « Bilan de compétences » joins the « Plus » menu on computer
- * screens narrower than 1900 px (choice of 26 Nov.); it stays in the bar on wider screens and in the phone menu.
- */
-export const DESKTOP_MORE_BELOW_WIDE: readonly string[] = ["/bilan-de-competences"];
+type SitePath = (typeof SITE_NAV)[number]["href"];
+const page = (href: SitePath, hint: string) => ({ ...SITE_NAV.find((item) => item.href === href)!, hint });
 
 /**
- * Le Révélateur (Test Signature JG®): a highlighted tab of its own, between « Pour qui ? » and « Transformations »
- * (Jérémy, 26 Nov.), shown only when the test is switched on (REVELATEUR_ENABLED, read by the server header). Opens the
- * test directly. Drawn on two lines: a gold « ★ Exclusivité JG » above « Test de personnalité Le Révélateur ».
+ * The menu, in three groups (Dec. 2026): a full-width panel on computers, a side sheet on phones and tablets.
+ * Every page of SITE_NAV must be here (checked by nav.test.ts). `hint` is shown on computers only.
+ */
+export const NAV_GROUPS = [
+  {
+    title: "Découvrir",
+    items: [
+      page("/", "La page d’ouverture du site"),
+      page("/methode", "Clarifier, révéler, incarner"),
+      page("/transformations", "Deux cas pratiques : Yannick et Alexandre"),
+    ],
+  },
+  {
+    title: "Se faire accompagner",
+    items: [
+      page("/accompagnements", "Focus Décisif, Architecture Identitaire, Parcours Signature"),
+      page("/bilan-de-competences", "Faire le point sur votre parcours"),
+      page("/pour-qui", "Particuliers, entreprises, cabinets RH, écoles"),
+    ],
+  },
+  {
+    title: "Jérémy Galéa",
+    items: [
+      page("/a-propos", "Mon parcours"),
+      page("/evenements", "Conférences et ateliers"),
+      page("/le-chant-du-merle", "Le livre"),
+      page("/contact", "Échanger sur votre situation"),
+    ],
+  },
+] as const;
+
+/**
+ * Le Révélateur (Test Signature JG®), shown only when the test is switched on (REVELATEUR_ENABLED, read by the server
+ * header): a gold-outlined button in the bar, and « Exclusivité JG · Test de personnalité » in the menu.
  */
 export const TEST_NAV_ITEM = {
   href: "/revelateur",
-  label: "Exclusivité JG, Test de personnalité Le Révélateur",
+  label: "Le Révélateur, test de personnalité, exclusivité JG",
   kicker: "Exclusivité JG",
   title: "Test de personnalité Le Révélateur",
+  short: "Le Révélateur",
 } as const;
-export const TEST_NAV_AFTER = "/pour-qui";
 
 /**
  * CGV and Mentions légales stay unpublished (pages answer 404, no links) until Jérémy has validated the legal points
