@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Star } from "lucide-react";
 import { MobileMenu } from "./mobile-menu";
 import { revelateurEnabled } from "@/server/revelateur/flag";
-import { bookingHref } from "./nav";
-import { NavList, SiteNavLinks } from "./site-nav-links";
+import { TEST_NAV_ITEM, bookingHref } from "./nav";
+import { SiteMenu } from "./site-menu";
 
-/** Sticky navy header (brief §6, navy bar requested Nov. 2026): white logo left, white navigation, gold CTA right. */
+/** Sticky navy header (brief §6, navy bar requested Nov. 2026): white logo left; Le Révélateur, gold CTA and menu right. */
 export function SiteHeader() {
   const showTest = revelateurEnabled();
   return (
@@ -36,13 +37,18 @@ export function SiteHeader() {
             </span>
           </span>
         </Link>
-        <nav aria-label="Navigation principale" className="mx-auto hidden xl:block">
-          <Suspense fallback={<NavList showTest={showTest} />}>
-            <SiteNavLinks showTest={showTest} />
-          </Suspense>
-        </nav>
-        <div className="ml-auto flex items-center gap-2 xl:ml-0">
-          {/* Sized like the navigation: same 14 px type, slim gold button on the navy bar (hit area stays 44 px). */}
+        <div className="ml-auto flex items-center gap-2 lg:gap-3">
+          {showTest && (
+            <Link
+              href={TEST_NAV_ITEM.href}
+              aria-label={TEST_NAV_ITEM.label}
+              className="relative inline-flex h-10 shrink-0 items-center gap-2 rounded-[7px] border border-gold px-4 font-heading text-[14px] font-semibold whitespace-nowrap text-gold transition-colors duration-200 after:absolute after:inset-x-0 after:-inset-y-0.5 hover:bg-gold hover:text-navy max-md:hidden"
+            >
+              <Star aria-hidden className="size-4 fill-current" strokeWidth={1.5} />
+              {TEST_NAV_ITEM.short}
+            </Link>
+          )}
+          {/* Slim gold button on the navy bar (hit area stays 44 px). */}
           <Link
             href={bookingHref("en-tete")}
             className="relative hidden h-10 shrink-0 items-center rounded-[7px] bg-gold px-[18px] whitespace-nowrap font-heading text-[14px] font-semibold text-navy transition-colors duration-200 after:absolute after:inset-x-0 after:-inset-y-0.5 hover:bg-white sm:inline-flex"
@@ -50,6 +56,7 @@ export function SiteHeader() {
             Réserver un échange
           </Link>
           <Suspense fallback={null}>
+            <SiteMenu showTest={showTest} />
             <MobileMenu showTest={showTest} />
           </Suspense>
         </div>

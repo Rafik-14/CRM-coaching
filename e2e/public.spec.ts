@@ -42,16 +42,28 @@ test.describe("site public", () => {
     const { page, context } = await visitor(browser);
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Navigation principale" });
-    for (const label of ["La Méthode JG®", "Accompagnements", "Bilan de compétences", "Contact"]) {
-      await nav.getByRole("link", { name: label }).click();
+    const menu = nav.getByRole("button", { name: "Menu" });
+    for (const [label, path] of [
+      ["La Méthode JG®", /\/methode/],
+      ["Transformations", /\/transformations/],
+      ["Accompagnements", /\/accompagnements/],
+      ["Bilan de compétences", /\/bilan-de-competences/],
+      ["Pour qui ?", /\/pour-qui/],
+      ["À propos", /\/a-propos/],
+      ["Événements", /\/evenements/],
+      ["Le Chant du Merle", /\/le-chant-du-merle/],
+      ["Contact", /\/contact/],
+    ] as const) {
+      await menu.click();
+      await nav.getByRole("link", { name: new RegExp(`^${label.replace("?", "\\?")}`) }).click();
+      await expect(page).toHaveURL(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     }
-    // The last pages are in « Plus ».
-    for (const [label, path] of [["Événements", /\/evenements/], ["À propos", /\/a-propos/], ["Le Chant du Merle", /\/le-chant-du-merle/]] as const) {
-      await nav.getByRole("button", { name: "Plus" }).click();
-      await nav.getByRole("link", { name: label }).click();
-      await expect(page).toHaveURL(path);
-    }
+    // Escape closes the panel and gives the focus back to the button.
+    await menu.click();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveAttribute("aria-expanded", "false");
+    await expect(menu).toBeFocused();
     // « Accueil » is the logo.
     await page.getByRole("link", { name: /accueil/i }).first().click();
     await expect(page).toHaveURL(/\/$/);
