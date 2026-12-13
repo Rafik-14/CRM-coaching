@@ -185,7 +185,7 @@ function OfferBody({ offer }: { offer: (typeof OFFERS)[number] }) {
   );
 }
 
-/** Key sentence on a navy band: white line, gold line, hairline, small label; light halo in the middle. */
+/** Key sentence on a navy band: white line, gold line, hairline, small label. */
 function Punchline({ first, second, label }: { first: string; second: string; label: string }) {
   return (
     <Section tone="navy" size="compact">
@@ -222,24 +222,34 @@ export default function HomePage() {
       <Section tone="navy" className="pt-0 md:pt-16 lg:pt-20 lg:pb-24">
         <Container className="grid lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-x-16">
           <div className="relative col-start-1 row-start-1 -mx-5 md:row-start-3 md:mx-auto md:mt-12 md:w-full md:max-w-[520px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
-            <Image
-              src={hero}
-              alt="Jérémy Galéa, coach et formateur, créateur de la Méthode JG®"
-              priority
-              placeholder="blur"
-              sizes="(min-width: 1024px) 520px, (min-width: 640px) 520px, 100vw"
-              className="h-[min(82svh,660px)] w-full object-cover object-[50%_18%] md:aspect-[4/5] md:h-auto md:rounded-[12px] md:object-[50%_25%]"
-            />
+            {/* The photo settles while a gold line draws itself around it (the line from tablets up). */}
+            <div className="overflow-hidden md:rounded-[12px]">
+              <Image
+                src={hero}
+                alt="Jérémy Galéa, coach et formateur, créateur de la Méthode JG®"
+                priority
+                placeholder="blur"
+                sizes="(min-width: 1024px) 520px, (min-width: 640px) 520px, 100vw"
+                className="h-[min(82svh,660px)] w-full object-cover object-[50%_18%] jg-settle md:aspect-[4/5] md:h-auto md:object-[50%_25%]"
+              />
+            </div>
             <span
               aria-hidden
               className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,37,54,0)_32%,rgba(23,37,54,0.88)_66%,var(--jg-navy)_100%)] md:hidden"
             />
-            <span aria-hidden className="absolute -bottom-4 left-8 hidden h-0.5 w-24 bg-gold md:block" />
+            <svg
+              aria-hidden
+              className="pointer-events-none absolute -inset-3.5 hidden h-[calc(100%+28px)] w-[calc(100%+28px)] overflow-visible md:block"
+            >
+              <rect className="jg-frame" width="100%" height="100%" rx="18" fill="none" stroke="var(--color-gold)" strokeWidth="2" pathLength="1" />
+            </svg>
           </div>
           <div className="relative z-10 col-start-1 row-start-1 self-end pb-8 md:pb-0 lg:self-end">
             <Eyebrow className="[.jg-on-navy_&]:text-gold">Jérémy Galéa · Méthode JG®</Eyebrow>
             <h1 className="jg-h1 mt-3 md:mt-6">
-              Ne soyez pas seulement compétent. <em className="text-gold">Soyez évident.</em>
+              Ne soyez pas seulement compétent. <em className="jg-type text-gold">
+                <span>Soyez évident.</span>
+              </em>
             </h1>
             <p className="mt-4 font-heading text-[1.125rem] leading-snug font-semibold text-white md:mt-6 md:text-[1.375rem]">
               Votre valeur existe. Encore <span className="whitespace-nowrap">faut-il</span> qu’elle soit comprise, reconnue et exprimée.
@@ -513,8 +523,8 @@ export default function HomePage() {
                       src={CASE_PHOTOS[c.slug]}
                       alt=""
                       placeholder="blur"
-                      sizes="64px"
-                      className="size-14 shrink-0 rounded-full border-2 border-gold object-cover object-[50%_20%] md:size-16"
+                      sizes="112px"
+                      className="size-20 shrink-0 rounded-full border-2 border-gold object-cover object-[50%_20%] md:size-28"
                     />
                   </span>
                   <span className="mt-6 block font-heading text-[13px] font-semibold tracking-[0.16em] uppercase">

@@ -19,7 +19,7 @@ export function CaseHeader({
   return (
     <div className="flex items-center gap-5">
       {photo && (
-        <Image src={photo} alt="" sizes="80px" className="size-16 shrink-0 rounded-full object-cover object-[50%_20%] md:size-20 lg:hidden" />
+        <Image src={photo} alt="" sizes="112px" className="size-20 shrink-0 rounded-full object-cover object-[50%_20%] md:size-28 lg:hidden" />
       )}
       <span
         aria-hidden
