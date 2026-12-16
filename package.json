@@ -34,7 +34,7 @@
     "exceljs": "^4.4.0",
     "gsap": "^3.15.1",
     "lucide-react": "^1.54.0",
-    "next": "16.4.2",
+    "next": "16.5.2",
     "next-themes": "^0.4.6",
     "nodemailer": "10.2.1",
     "pdf-lib": "^1.17.1",
@@ -65,17 +65,21 @@
     "concurrently": "^10.0.6",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.5.2",
     "shadcn": "^4.21.4",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
-    "typescript": "^5",
+    "typescript": "5.9.3",
     "wait-on": "^9.5.1"
   },
   "overrides": {
     "playwright-core": "1.56.1",
     "@esbuild-kit/core-utils": {
       "esbuild": "^0.25.12"
+    },
+    "exceljs": {
+      "unzipper": "^0.12.5",
+      "uuid": "^11.1.1"
     }
   }
 }
