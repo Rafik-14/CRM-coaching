@@ -41,6 +41,8 @@ export function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
+    // Vercel Web Analytics loads /_vercel/insights/script.js, which only exists on Vercel: a 404 in local and CI runs.
+    if (m.location().url.includes("/_vercel/insights/")) return;
     if (m.type() === "error" && !/Download the React DevTools|favicon/i.test(m.text())) errors.push(m.text());
   });
   return errors;
