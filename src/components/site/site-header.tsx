@@ -11,7 +11,7 @@ import { SiteMenu } from "./site-menu";
 export function SiteHeader() {
   const showTest = revelateurEnabled();
   return (
-    <header className="jg-on-navy sticky top-0 z-40 border-b border-white/10 bg-navy">
+    <header className="jg-on-navy sticky top-0 z-40 border-b border-white/10 bg-[color-mix(in_oklab,var(--jg-navy)_78%,black)]">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-[7px] focus:bg-white focus:px-4 focus:py-3 focus:text-navy"
