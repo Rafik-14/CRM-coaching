@@ -41,8 +41,9 @@ export function collectErrors(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {
-    // Vercel Web Analytics loads /_vercel/insights/script.js, which only exists on Vercel: a 404 in local and CI runs.
-    if (m.location().url.includes("/_vercel/insights/")) return;
+    // Vercel Web Analytics loads /_vercel/insights/script.js, which only exists on Vercel: in local and CI runs the
+    // browser logs a 404 for it, then refuses to run the text/plain 404 page as a script. Skip both messages.
+    if (m.location().url.includes("/_vercel/insights/") || m.text().includes("/_vercel/insights/")) return;
     if (m.type() === "error" && !/Download the React DevTools|favicon/i.test(m.text())) errors.push(m.text());
   });
   return errors;
