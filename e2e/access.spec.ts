@@ -58,6 +58,8 @@ test.describe("accès et sécurité", () => {
 
   test("le menu du CRM ne propose pas de factures", async ({ page }) => {
     await page.goto("/tableau-de-bord");
+    // « Événements » sits in the « Agenda » group, collapsed by default (CRM restyle v5).
+    await page.getByRole("button", { name: "Afficher les pages de Agenda" }).click();
     await expect(page.getByRole("link", { name: "Événements" }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Factures" })).toHaveCount(0);
   });

@@ -219,8 +219,18 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
       {/* 1 — Hero. Phones: full-width photo with the title on it. Tablet: text then photo. Desktop: text left, portrait right. */}
-      <Section tone="navy" className="pt-0 md:pt-16 lg:pt-20 lg:pb-24">
-        <Container className="grid lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-x-16">
+      <Section tone="navy" className="relative overflow-hidden pt-0 md:pt-16 md:pb-28 lg:pt-20 lg:pb-32">
+        {/* Calm backdrop: on desktop the background splits at an angle, a lighter navy under the photo; from tablets up a soft ivory curve leads into the next section. */}
+        <span aria-hidden className="jg-hero-split pointer-events-none absolute inset-0 hidden lg:block" />
+        <svg
+          aria-hidden
+          viewBox="0 0 1440 60"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-10 w-full md:block lg:h-14"
+        >
+          <path d="M0 60 C 480 0, 960 0, 1440 60 Z" fill="var(--color-ivory)" />
+        </svg>
+        <Container className="relative grid lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:gap-x-16">
           <div className="relative col-start-1 row-start-1 -mx-5 md:row-start-3 md:mx-auto md:mt-12 md:w-full md:max-w-[520px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
             {/* The photo settles while a gold line draws itself around it (the line from tablets up). */}
             <div className="overflow-hidden md:rounded-[12px]">
@@ -245,8 +255,8 @@ export default function HomePage() {
             </svg>
           </div>
           <div className="relative z-10 col-start-1 row-start-1 self-end pb-8 md:pb-0 lg:self-end">
-            <Eyebrow className="[.jg-on-navy_&]:text-gold">Jérémy Galéa · Méthode JG®</Eyebrow>
-            <h1 className="jg-h1 mt-3 md:mt-6">
+            <Eyebrow className="md:hidden [.jg-on-navy_&]:text-gold">Jérémy Galéa · Méthode JG®</Eyebrow>
+            <h1 className="jg-h1 mt-3 md:mt-0">
               Ne soyez pas seulement compétent. <em className="jg-type text-gold">
                 <span>Soyez évident.</span>
               </em>
@@ -256,7 +266,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="col-start-1 row-start-2 md:mt-6 lg:self-start">
-            <p className="max-w-[600px] text-white/85">
+            <p className="max-w-[600px] border-l-2 border-gold/80 pl-5 text-white/85">
               J’accompagne les personnes et les organisations à identifier ce qui les distingue, clarifier leur positionnement
               et exprimer pleinement leur valeur, pour qu’elle soit reconnue au moment où une décision se prend.
             </p>

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Check } from "lucide-react";
-import { SectionHeading, WideFigure } from "@/components/site/blocks";
-import { SCHEMA_ALT } from "@/components/site/content";
+import { SectionHeading } from "@/components/site/blocks";
+import { SchemaValeur } from "@/components/site/schema-valeur";
 import { BookingButton, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
 import { cn } from "@/lib/utils";
-import schemaMethode from "@/assets/site/schema-methode-jg.webp";
 import photoJeremy from "@/assets/site/methode-jeremy.webp";
 import iconeClarifier from "@/assets/site/etape-clarifier-icone.webp";
 import iconeReveler from "@/assets/site/etape-reveler-icone.webp";
@@ -100,7 +99,7 @@ export default function MethodePage() {
         </Container>
       </Section>
 
-      {/* Prise de conscience, then the diagram in large format as the centrepiece. */}
+      {/* Prise de conscience; the diagram follows as its own full-width band. */}
       <Section>
         <Container>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
@@ -117,17 +116,11 @@ export default function MethodePage() {
               <p>C’est précisément le point de départ de la Méthode JG®.</p>
             </div>
           </div>
-          <WideFigure label="Schéma : de la valeur réelle à la valeur perçue" className="mx-auto mt-16 max-w-[1120px] md:mt-24 lg:mt-28">
-            <Image
-              src={schemaMethode}
-              alt={SCHEMA_ALT}
-              placeholder="blur"
-              sizes="(min-width: 1120px) 1120px, (min-width: 768px) 100vw, 760px"
-              className="rounded-[12px] shadow-[0_18px_48px_rgba(23,37,54,0.12)]"
-            />
-          </WideFigure>
         </Container>
       </Section>
+
+      {/* The diagram, full width on navy, as real text (not a picture). */}
+      <SchemaValeur />
 
       {/* Le modèle JG®: each step with its own picture beside it. */}
       <Section tone="ivory">
