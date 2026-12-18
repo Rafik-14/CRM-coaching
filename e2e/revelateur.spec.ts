@@ -28,22 +28,18 @@ test.describe("Le Révélateur", () => {
     await page.waitForURL(/\/revelateur\/experience/);
 
     let answered = 0;
-    for (let step = 0; step < 80 && !(await reviewShown(page)); step++) {
+    for (let step = 0; step < 200 && !(await reviewShown(page)); step++) {
       const options = page.getByRole("radiogroup", { name: "Choisissez votre réponse" }).getByRole("radio");
       const openAnswer = page.getByRole("textbox", { name: "Votre réponse (facultative)" });
-      const seriesIntro = page.locator("section[aria-label^='Série']");
-
-      if (await seriesIntro.isVisible()) {
-        // The series title keeps a slow ambient motion, so it is never « stable »: click without waiting for that.
-        await seriesIntro.click({ force: true });
-        await expect(seriesIntro).toBeHidden({ timeout: 10_000 }).catch(() => {});
-      } else if (await openAnswer.isVisible()) {
+      // With reduced motion, the series title screens close by themselves (under a second): no click needed.
+      if (await openAnswer.isVisible()) {
         await openAnswer.fill("Avancer avec plus de clarté.");
         await page.getByRole("button", { name: "Continuer" }).click();
       } else if ((await options.count()) === 5 && (await options.first().isEnabled())) {
         const statement = page.getByRole("heading", { level: 2 }).first();
         const text = (await statement.textContent()) ?? "";
-        await options.nth(answered % 5).click();
+        const clicked = await options.nth(answered % 5).click({ timeout: 5_000 }).then(() => true, () => false);
+        if (!clicked) continue; // a series title is still covering the screen: try again
         answered++;
         // Wait until the next screen (next statement, series intro, open question or review) replaces this one.
         await expect(page.getByRole("heading", { level: 2, name: text, exact: true })).toHaveCount(0, { timeout: 15_000 });
