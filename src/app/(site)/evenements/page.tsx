@@ -5,6 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { FinalCta, SectionHeading } from "@/components/site/blocks";
 import { PastEventCard, UpcomingEventCard } from "@/components/site/event-card";
+import { EventVideo } from "@/components/site/event-video";
 import { BookingButton, Container, Section } from "@/components/site/ui";
 import { listPublicEvents } from "@/server/queries/events";
 import { EVENT_AUDIENCE_LABEL, EVENT_KINDS, EVENT_KIND_LABEL, type EventAudience } from "@/lib/events";
@@ -17,8 +18,12 @@ import affiche from "@/assets/site/affiche-et-si-nos-mots.webp";
 /** Poster of the 26 November 2026 workshop (Le Juvénat), shown with the upcoming events until that day. */
 const POSTER = { image: affiche, kind: "workshop", until: "2026-11-27" } as const;
 
-/** Short video of that workshop (vertical, ~18 s), served from public/site/evenements. */
+/**
+ * Video of that workshop (vertical, 18 s, original quality), served from public/site/evenements.
+ * The loop is a muted 4.8 s cut (11.0–15.8 s, no black transition frames) played on the page.
+ */
 const VIDEO = {
+  loop: "/site/evenements/atelier-et-si-nos-mots-2026-11-boucle.mp4",
   src: "/site/evenements/atelier-et-si-nos-mots-2026-11.mp4",
   poster: "/site/evenements/atelier-et-si-nos-mots-2026-11-poster.jpg",
 } as const;
@@ -79,16 +84,12 @@ export default function EventsPage({ searchParams }: PageProps<"/evenements">) {
               nos comportements et nos relations.
             </p>
           </SectionHeading>
-          <video
+          <EventVideo
+            loopSrc={VIDEO.loop}
             src={VIDEO.src}
             poster={VIDEO.poster}
-            controls
-            playsInline
-            preload="none"
-            width={720}
-            height={1216}
-            aria-label="Vidéo de l’atelier « Et si nos mots changeaient tout ? » animé par Jérémy Galéa"
-            className="mx-auto h-auto w-full max-w-[340px] rounded-[12px] bg-black"
+            duration="0:18"
+            label="Atelier « Et si nos mots changeaient tout ? » animé par Jérémy Galéa"
           />
         </Container>
       </Section>
