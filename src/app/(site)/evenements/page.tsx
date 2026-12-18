@@ -5,6 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { FinalCta, SectionHeading } from "@/components/site/blocks";
 import { PastEventCard, UpcomingEventCard } from "@/components/site/event-card";
+import { EventVideo } from "@/components/site/event-video";
 import { BookingButton, Container, Section } from "@/components/site/ui";
 import { listPublicEvents } from "@/server/queries/events";
 import { EVENT_AUDIENCE_LABEL, EVENT_KINDS, EVENT_KIND_LABEL, type EventAudience } from "@/lib/events";
@@ -16,6 +17,16 @@ import affiche from "@/assets/site/affiche-et-si-nos-mots.webp";
 
 /** Poster of the 26 November 2026 workshop (Le Juvénat), shown with the upcoming events until that day. */
 const POSTER = { image: affiche, kind: "workshop", until: "2026-11-27" } as const;
+
+/**
+ * Video of that workshop (vertical, 18 s, original quality), served from public/site/evenements.
+ * The loop is a muted 4.8 s cut (11.0–15.8 s, no black transition frames) played on the page.
+ */
+const VIDEO = {
+  loop: "/site/evenements/atelier-et-si-nos-mots-2026-11-boucle.mp4",
+  src: "/site/evenements/atelier-et-si-nos-mots-2026-11.mp4",
+  poster: "/site/evenements/atelier-et-si-nos-mots-2026-11-poster.jpg",
+} as const;
 
 export const metadata: Metadata = {
   title: "Conférences et ateliers",
@@ -63,6 +74,23 @@ export default function EventsPage({ searchParams }: PageProps<"/evenements">) {
               className="h-auto w-full rounded-[12px]"
             />
           </div>
+        </Container>
+      </Section>
+      <Section tone="navy">
+        <Container className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
+          <SectionHeading eyebrow="Retour en vidéo" title="« Et si nos mots changeaient tout ? »">
+            <p>
+              Quelques moments de l’atelier du 26 novembre 2026 à Ville-la-Grand : comprendre comment notre façon de parler influence nos émotions,
+              nos comportements et nos relations.
+            </p>
+          </SectionHeading>
+          <EventVideo
+            loopSrc={VIDEO.loop}
+            src={VIDEO.src}
+            poster={VIDEO.poster}
+            duration="0:18"
+            label="Atelier « Et si nos mots changeaient tout ? » animé par Jérémy Galéa"
+          />
         </Container>
       </Section>
       <Suspense fallback={<Container className="h-96 animate-pulse rounded-[12px] bg-ivory" />}>
