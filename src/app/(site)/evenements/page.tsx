@@ -17,6 +17,12 @@ import affiche from "@/assets/site/affiche-et-si-nos-mots.webp";
 /** Poster of the 26 November 2026 workshop (Le Juvénat), shown with the upcoming events until that day. */
 const POSTER = { image: affiche, kind: "workshop", until: "2026-11-27" } as const;
 
+/** Short video of that workshop (vertical, ~18 s), served from public/site/evenements. */
+const VIDEO = {
+  src: "/site/evenements/atelier-et-si-nos-mots-2026-11.mp4",
+  poster: "/site/evenements/atelier-et-si-nos-mots-2026-11-poster.jpg",
+} as const;
+
 export const metadata: Metadata = {
   title: "Conférences et ateliers",
   description:
@@ -63,6 +69,27 @@ export default function EventsPage({ searchParams }: PageProps<"/evenements">) {
               className="h-auto w-full rounded-[12px]"
             />
           </div>
+        </Container>
+      </Section>
+      <Section tone="navy">
+        <Container className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
+          <SectionHeading eyebrow="Retour en vidéo" title="« Et si nos mots changeaient tout ? »">
+            <p>
+              Quelques moments de l’atelier du 26 novembre 2026 à Ville-la-Grand : comprendre comment notre façon de parler influence nos émotions,
+              nos comportements et nos relations.
+            </p>
+          </SectionHeading>
+          <video
+            src={VIDEO.src}
+            poster={VIDEO.poster}
+            controls
+            playsInline
+            preload="none"
+            width={720}
+            height={1216}
+            aria-label="Vidéo de l’atelier « Et si nos mots changeaient tout ? » animé par Jérémy Galéa"
+            className="mx-auto h-auto w-full max-w-[340px] rounded-[12px] bg-black"
+          />
         </Container>
       </Section>
       <Suspense fallback={<Container className="h-96 animate-pulse rounded-[12px] bg-ivory" />}>
