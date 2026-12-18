@@ -22,8 +22,11 @@ Log in with the coach account defined in your `.env` (`SEED_COACH_EMAIL` / `SEED
 
 Which login is where:
 - **Local (your machine):** `.env` → created by `npm run db:seed`.
-- **Online demo (Vercel):** `.env.vercel-demo` (not committed). Its password is set from the Vercel variable
-  `SEED_COACH_PASSWORD` at each deploy.
+- **Staging (Vercel, `staging` branch, https://crm-coaching-staging.vercel.app):** its own database. When
+  `DEMO_SEED` and `SEED_UPDATE_PASSWORD` are set for that branch, each deploy resets the coach password to
+  `SEED_COACH_PASSWORD`.
+- **Production (Vercel, `main` branch, https://www.jeremygalea.com):** the real account; the password is the one
+  Jérémy chose, never reset by a deploy.
 - `.env.example` only contains placeholders.
 
 The seed creates Jérémy's reference data (`src/server/db/jg-defaults.ts`: pipeline stages, note templates,
@@ -96,15 +99,20 @@ migrations + seed on PostgreSQL 16, and a production build. Nothing is deployed 
   in the coach's time zone, re-checked in a locked transaction. A booking creates/finds the contact, creates the
   « Échange stratégique » session, moves a prospect to stage 2 and adds a task. Confirmation page with a signed link + .ics.
 - Every button passes `?source=…` (stored in the contact's source) and, where relevant, `?profil=…` (pre-selects the client type).
-- SEO: metadata per page, `/sitemap.xml`, `/robots.txt`; the whole site is `noindex` on Vercel (demo) or with `SITE_NOINDEX=true`.
+- SEO: metadata per page, `/sitemap.xml`, `/robots.txt`; the site is indexed in production and `noindex` with
+  `SITE_NOINDEX=true` (staging).
   Set `NEXT_PUBLIC_SITE_URL` to the public address in production.
 
 ## Documents
 
-Private files are stored on disk in `FILES_DIR` (default `./.data/files`), never in `/public`.
-They're only served by `GET /api/fichiers/[id]` after a coach session check. Uploads: 10 MB max,
+Private files (documents, scanned notes, event photos) are never in `/public`. They're only served by
+`GET /api/fichiers/[id]` after a coach session check (event photos by their own route). Uploads: 10 MB max,
 PDF / images / Word / text, and the file content must match its extension.
-On the server, put `FILES_DIR` on a persistent volume and include it in backups.
+- **With `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`:** stored in that S3-compatible
+  bucket (Infomaniak Object Storage planned). Required on Vercel, whose disk is not kept.
+- **Otherwise:** on disk in `FILES_DIR` (default `./.data/files`), for local development or a server with a
+  persistent volume.
+- On Vercel, `DOCUMENTS_DISABLED=true` switches these features off until the S3 variables are set.
 
 ## Brand (JG®)
 
@@ -129,5 +137,15 @@ The UI follows Jérémy Galéa's visual brief (« Brief maître — design syste
 
 ## Production
 
-PostgreSQL in Docker on SwissWAI's server: set `DATABASE_URL` to the real database, `DATABASE_POOL_MAX=10`,
-a strong `BETTER_AUTH_SECRET`, and `BETTER_AUTH_URL` to the public URL. See `docs/technical/STACK.md` §10.
+Hosted on **Vercel** (region `fra1`), database on **Neon** (PostgreSQL), e-mail through OVH's SMTP.
+- **Deploys:** every push to `main` goes live. `staging` is deployed by hand with
+  `bash scripts/deploy-staging.sh`, from a normal clone (not a git worktree: the Vercel CLI would not see the
+  branch and the safety check `scripts/check-deploy-target.mjs` stops the build). Previews of other branches are
+  refused, because they would use the production database.
+- **Scheduled jobs:** `/api/cron/run` (reminders, follow-up e-mails, event e-mails, Révélateur reports, clean-ups)
+  must be called every 5 minutes with `Authorization: Bearer $CRON_SECRET`. Vercel's own cron (in `vercel.json`)
+  only runs once a day on the current plan, so an external scheduler calls it every 5 minutes; the daily Vercel
+  run stays as a backup.
+- **Login and form limits** are counted in the database (tables `attempts` and `rate_limit`), so they hold across
+  Vercel's server instances.
+- The Docker setup described in `docs/technical/STACK.md` §10 remains an option for a self-hosted server.

@@ -48,6 +48,8 @@ jobs:
       SEED_COACH_PASSWORD: ci-password-0123
       FILES_DIR: ./.data/files
       NEXT_TELEMETRY_DISABLED: "1"
+      # Le Révélateur is switched on so its end-to-end journey (e2e/revelateur.spec.ts) can run.
+      REVELATEUR_ENABLED: "true"
 
     steps:
       - uses: actions/checkout@v4
