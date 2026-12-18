@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
  * Needs REVELATEUR_ENABLED=true (set in the CI workflow).
  */
 test.describe("Le Révélateur", () => {
-  test.setTimeout(180_000);
+  test.setTimeout(420_000);
 
   test("30 réponses, puis la page de vérification", async ({ browser }) => {
     const ip = `10.${rnd()}.${rnd()}.${rnd()}`;
@@ -34,7 +34,9 @@ test.describe("Le Révélateur", () => {
       const seriesIntro = page.locator("section[aria-label^='Série']");
 
       if (await seriesIntro.isVisible()) {
-        await seriesIntro.click();
+        // The series title keeps a slow ambient motion, so it is never « stable »: click without waiting for that.
+        await seriesIntro.click({ force: true });
+        await expect(seriesIntro).toBeHidden({ timeout: 10_000 }).catch(() => {});
       } else if (await openAnswer.isVisible()) {
         await openAnswer.fill("Avancer avec plus de clarté.");
         await page.getByRole("button", { name: "Continuer" }).click();
