@@ -48,11 +48,13 @@ jobs:
       SEED_COACH_PASSWORD: ci-password-0123
       FILES_DIR: ./.data/files
       NEXT_TELEMETRY_DISABLED: "1"
+      # Le Révélateur is switched on so its end-to-end journey (e2e/revelateur.spec.ts) can run.
+      REVELATEUR_ENABLED: "true"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -94,7 +96,7 @@ jobs:
         run: npm run test:pg
 
       - name: Restore Next.js build cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .next/cache
           key: nextjs-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
@@ -113,7 +115,7 @@ jobs:
 
       - name: Keep the Playwright report when something fails
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |

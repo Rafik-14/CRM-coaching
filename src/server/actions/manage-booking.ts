@@ -20,7 +20,7 @@ export type ManageState = { error?: string; done?: "moved" | "cancelled" };
 const TOO_LATE = "Le délai pour modifier ce rendez-vous en ligne est passé. Répondez à l’e-mail reçu pour me prévenir.";
 
 async function guard(token: string) {
-  if (rateLimited(`manage:${await clientIp()}`, 10, 10 * 60_000)) {
+  if (await rateLimited(`manage:${await clientIp()}`, 10, 10 * 60_000)) {
     return { error: "Trop de tentatives en peu de temps. Merci de réessayer un peu plus tard." } as const;
   }
   const booking = await getManagedBooking(token);

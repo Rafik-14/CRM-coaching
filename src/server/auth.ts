@@ -15,6 +15,7 @@ export const auth = betterAuth({
       account: schema.account,
       verification: schema.verification,
       twoFactor: schema.twoFactor,
+      rateLimit: schema.rateLimit,
     },
   }),
   emailAndPassword: {
@@ -35,7 +36,8 @@ export const auth = betterAuth({
     // Trade-off: a revoked session stays valid for up to 5 minutes.
     cookieCache: { enabled: true, maxAge: 5 * 60 },
   },
-  rateLimit: { enabled: true, window: 60, max: 30 },
+  // Stored in the database (table rate_limit): in memory, each Vercel instance would count on its own.
+  rateLimit: { enabled: true, window: 60, max: 30, storage: "database" },
   plugins: [
     // Two-step login (optional, switched on in Mon compte): code from an authenticator app, or a backup code.
     // « Trust this device » lasts 30 days; 10 wrong codes in a row lock the account's second step for 15 minutes.

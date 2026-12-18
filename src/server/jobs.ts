@@ -16,6 +16,7 @@ import { events } from "@/server/db/schema";
 import { dueDeliveries, releaseStuckDeliveries } from "@/server/revelateur/delivery";
 import { runDelivery } from "@/server/revelateur/send-delivery";
 import { deleteExpiredSessions } from "@/server/revelateur/session";
+import { purgeOldAttempts } from "@/server/rate-limit";
 
 /**
  * Scheduled jobs, run by POST /api/cron/run (every 5 minutes on the server: system cron).
@@ -103,6 +104,14 @@ const purgeOldTokens: Job = {
   },
 };
 
+/** Attempt counters of the forms and the login (server/rate-limit.ts) older than a day. */
+const purgeAttempts: Job = {
+  name: "purgeOldAttempts",
+  async run(now) {
+    return { deleted: await purgeOldAttempts(now) };
+  },
+};
+
 /** Révélateur: unfinished passations (and their answers) are deleted 30 days after the last activity (v2.0 §4). */
 const purgeUnfinishedRevelateur: Job = {
   name: "purgeUnfinishedRevelateur",
@@ -127,7 +136,7 @@ const deliverRevelateurReports: Job = {
   },
 };
 
-export const JOBS: Job[] = [markStuckEmails, sessionReminders("24h"), sessionReminders("1h"), sendScheduledEmails, eventMails("reminder"), eventMails("thanks"), purgeOldTokens, purgeUnfinishedRevelateur, deliverRevelateurReports];
+export const JOBS: Job[] = [markStuckEmails, sessionReminders("24h"), sessionReminders("1h"), sendScheduledEmails, eventMails("reminder"), eventMails("thanks"), purgeOldTokens, purgeAttempts, purgeUnfinishedRevelateur, deliverRevelateurReports];
 
 /** Runs every job in order; one failing job never stops the others. */
 export async function runJobs(now = new Date()) {

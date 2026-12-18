@@ -26,7 +26,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   // Only failures count: signing in often (several devices) never blocks the real user.
   const accountKey = `login:email:${parsed.data.email.toLowerCase()}`;
   const ipKey = `login:ip:${await clientIp()}`;
-  if (tooManyFailures(accountKey, 5, LOGIN_WINDOW_MS) || tooManyFailures(ipKey, 10, LOGIN_WINDOW_MS)) {
+  if (await tooManyFailures(accountKey, 5, LOGIN_WINDOW_MS) || await tooManyFailures(ipKey, 10, LOGIN_WINDOW_MS)) {
     return { error: "Trop de tentatives de connexion. Réessayez dans 15 minutes.", email };
   }
 
@@ -37,13 +37,13 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     needsSecondStep = "twoFactorRedirect" in res && res.twoFactorRedirect === true;
   } catch (err) {
     if (err instanceof APIError) {
-      recordFailure(accountKey);
-      recordFailure(ipKey);
+      await recordFailure(accountKey);
+      await recordFailure(ipKey);
       return { error: "Adresse e-mail ou mot de passe incorrect.", email };
     }
     throw err;
   }
-  clearFailures(accountKey);
+  await clearFailures(accountKey);
   redirect(needsSecondStep ? "/connexion/verification" : "/tableau-de-bord");
 }
 

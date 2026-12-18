@@ -323,7 +323,7 @@ export async function deleteQuote(quoteId: string): Promise<ActionState> {
 /** /evenements/<slug> › « Réserver ma place ». No account: honeypot + rate limit, like the other site forms. */
 export async function registerForEventPublic(eventId: string, _prev: SiteFormState, formData: FormData): Promise<SiteFormState> {
   const values = formValues(formData);
-  if (rateLimited(`event:${await clientIp()}`, 6, 10 * 60_000)) {
+  if (await rateLimited(`event:${await clientIp()}`, 6, 10 * 60_000)) {
     return { error: "Trop d’inscriptions en peu de temps. Merci de réessayer un peu plus tard.", values };
   }
   const parsed = eventRegistrationSchema.safeParse(Object.fromEntries(formData));
@@ -372,7 +372,7 @@ export async function registerForEventPublic(eventId: string, _prev: SiteFormSta
 
 /** /inscription/<token> › « Annuler mon inscription ». */
 export async function cancelMyRegistration(token: string): Promise<{ ok?: boolean; error?: string }> {
-  if (rateLimited(`event-cancel:${await clientIp()}`, 10, 10 * 60_000)) return { error: "Trop de tentatives. Réessayez dans quelques minutes." };
+  if (await rateLimited(`event-cancel:${await clientIp()}`, 10, 10 * 60_000)) return { error: "Trop de tentatives. Réessayez dans quelques minutes." };
   const reg = await getRegistrationByToken(token);
   if (!reg) return { error: "Ce lien n’est plus valable." };
   if (reg.status === "cancelled") return { ok: true };

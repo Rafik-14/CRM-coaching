@@ -25,6 +25,8 @@ export const config = {
     "/mes-evenements/:path*",
     "/api/mes-evenements/:path*",
     "/analyses/:path*",
+    "/activite/:path*",
+    "/test-signature/:path*",
     "/parametres/:path*",
     "/api/fichiers/:path*",
   ],

@@ -80,7 +80,7 @@ async function withSession(run: (s: SessionRow) => Promise<SessionRow | void>): 
 export async function startRevelateur(): Promise<RevelateurState> {
   const existing = await current();
   if (existing && existing.status === "in_progress") return { screen: await screenFor(db, existing) };
-  if (rateLimited(`revelateur:start:${await clientIp()}`, START_LIMIT, 60 * 60_000)) {
+  if (await rateLimited(`revelateur:start:${await clientIp()}`, START_LIMIT, 60 * 60_000)) {
     return { screen: { kind: "welcome" }, error: "Trop de tentatives. Réessayez dans quelques minutes." };
   }
   const { token, session } = await createSession(db);
@@ -91,7 +91,7 @@ export async function startRevelateur(): Promise<RevelateurState> {
 /** After a confirmed passation: start a brand-new one (a new session, the previous one is untouched). */
 export async function restartRevelateur(): Promise<RevelateurState> {
   if (!revelateurEnabled()) throw new Error("Indisponible.");
-  if (rateLimited(`revelateur:start:${await clientIp()}`, START_LIMIT, 60 * 60_000)) {
+  if (await rateLimited(`revelateur:start:${await clientIp()}`, START_LIMIT, 60 * 60_000)) {
     return { screen: { kind: "complete" }, error: "Trop de tentatives. Réessayez dans quelques minutes." };
   }
   const { token, session } = await createSession(db);
@@ -100,7 +100,7 @@ export async function restartRevelateur(): Promise<RevelateurState> {
 }
 
 export async function answerRevelateur(questionId: string, value: number): Promise<RevelateurState> {
-  if (rateLimited(`revelateur:answer:${await clientIp()}`, ANSWER_LIMIT, 60_000)) {
+  if (await rateLimited(`revelateur:answer:${await clientIp()}`, ANSWER_LIMIT, 60_000)) {
     return withSession(async () => {
       throw new UserError("Trop de réponses en peu de temps. Patientez un instant.");
     });
@@ -148,7 +148,7 @@ export type DeliveryResult = { state: DeliveryState; error?: string };
 export async function requestReport(email: string, firstName: string, callback?: { phone: string } | null): Promise<DeliveryResult> {
   const session = await current();
   if (!session) return { state: { status: "none" }, error: "Votre session a expiré." };
-  if (rateLimited(`revelateur:report:${await clientIp()}`, REPORT_LIMIT, 60 * 60_000)) {
+  if (await rateLimited(`revelateur:report:${await clientIp()}`, REPORT_LIMIT, 60 * 60_000)) {
     return { state: stateOf(await deliveryOf(db, session.id)), error: "Trop de tentatives. Réessayez dans quelques minutes." };
   }
   try {
