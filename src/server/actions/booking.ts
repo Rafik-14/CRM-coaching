@@ -1,6 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh } from "next/cache";
+
 import { onDiscoveryBooked } from "@/server/revelateur/crm";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -30,7 +31,7 @@ import type { ActionState } from "./coaching";
  */
 export async function bookEchange(_prev: SiteFormState, formData: FormData): Promise<SiteFormState> {
   const values = formValues(formData);
-  if (rateLimited(`booking:${await clientIp()}`, 5, 10 * 60_000)) {
+  if (await rateLimited(`booking:${await clientIp()}`, 5, 10 * 60_000)) {
     return { error: "Trop de réservations en peu de temps. Merci de réessayer un peu plus tard.", values };
   }
   const parsed = bookingFormSchema.safeParse(Object.fromEntries(formData));

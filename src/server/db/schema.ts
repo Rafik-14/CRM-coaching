@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   type AnyPgColumn,
+  bigint,
   boolean,
   index,
   integer,
@@ -110,6 +111,31 @@ export const twoFactor = pgTable(
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
   },
   (t) => [index("two_factor_user_idx").on(t.userId), index("two_factor_secret_idx").on(t.secret)],
+);
+
+/**
+ * Better Auth's request limit (auth.ts, rateLimit.storage = "database"): one row per visitor + endpoint. Kept in the
+ * database so every server instance (Vercel runs several) counts the same requests.
+ */
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
+/**
+ * Attempt counters of the public forms and of failed logins (server/rate-limit.ts): one row per attempt, shared by all
+ * server instances. Rows older than a day are deleted by the cron job « purgeOldAttempts ».
+ */
+export const attempts = pgTable(
+  "attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    key: text("key").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("attempts_key_at_idx").on(t.key, t.at)],
 );
 
 // ---------------------------------------------------------------------------

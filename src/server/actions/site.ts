@@ -10,7 +10,7 @@ import { coachNewMessage, coachNotificationAddress, contactAck } from "@/server/
 
 /** Public contact form (/contact) → contact + task in the CRM. No session: honeypot + rate limit instead. */
 export async function sendContactMessage(_prev: SiteFormState, formData: FormData): Promise<SiteFormState> {
-  if (rateLimited(`contact:${await clientIp()}`)) {
+  if (await rateLimited(`contact:${await clientIp()}`)) {
     return { error: "Trop d’envois en peu de temps. Merci de réessayer dans une minute.", values: formValues(formData) };
   }
   const parsed = contactFormSchema.safeParse(Object.fromEntries(formData));

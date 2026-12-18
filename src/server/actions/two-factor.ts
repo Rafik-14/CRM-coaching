@@ -45,7 +45,7 @@ export async function verifySecondStep(_prev: SecondStepState, formData: FormDat
   if (!parsed.success) return { error: "Saisissez le code." };
   // On top of the plugin's own lock (10 wrong codes per account): 10 wrong codes per connection.
   const ipKey = `2fa:ip:${await clientIp()}`;
-  if (tooManyFailures(ipKey, 10, WINDOW_MS)) return { error: "Trop de tentatives. Réessayez dans 15 minutes." };
+  if (await tooManyFailures(ipKey, 10, WINDOW_MS)) return { error: "Trop de tentatives. Réessayez dans 15 minutes." };
   const { mode, trust } = parsed.data;
   const code = mode === "app" ? parsed.data.code.replace(/\s/g, "") : parsed.data.code.trim();
   const body = { code, trustDevice: trust === "on" };
@@ -54,7 +54,7 @@ export async function verifySecondStep(_prev: SecondStepState, formData: FormDat
     else await auth.api.verifyBackupCode({ body, headers: await headers() });
   } catch (err) {
     if (err instanceof APIError) {
-      recordFailure(ipKey);
+      await recordFailure(ipKey);
       const expired = (err.body as { code?: string } | undefined)?.code === "INVALID_TWO_FACTOR_COOKIE";
       return { error: message(err), expired };
     }
@@ -78,7 +78,7 @@ export type TwoFactorSetupState = {
 const passwordSchema = z.object({ password: z.string().min(1).max(200) });
 
 async function guardPassword(userId: string) {
-  return rateLimited(`2fa:password:${userId}`, 5, WINDOW_MS)
+  return await rateLimited(`2fa:password:${userId}`, 5, WINDOW_MS)
     ? "Trop de tentatives. Réessayez dans 15 minutes."
     : null;
 }

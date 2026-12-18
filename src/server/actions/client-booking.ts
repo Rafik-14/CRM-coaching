@@ -74,7 +74,7 @@ export async function sendClientBookingLink(contactId: string): Promise<ActionSt
 export type ClientBookingState = { error?: string };
 
 export async function bookClientSession(token: string, _prev: ClientBookingState, formData: FormData): Promise<ClientBookingState> {
-  if (rateLimited(`client-booking:${await clientIp()}`, 5, 10 * 60_000)) {
+  if (await rateLimited(`client-booking:${await clientIp()}`, 5, 10 * 60_000)) {
     return { error: "Trop de réservations en peu de temps. Merci de réessayer un peu plus tard." };
   }
   const booking = await resolveClientBooking(token);

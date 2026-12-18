@@ -1,40 +1,52 @@
 import "server-only";
 import { headers } from "next/headers";
+import { and, count, eq, gte, lt } from "drizzle-orm";
+import { db } from "./db";
+import { attempts } from "./db/schema";
 
 /**
- * Small in-memory rate limit for the public forms (one server process; enough against casual spam).
- * Returns true when the caller has made more than `max` requests in the last `windowMs`.
+ * Attempt counters for the public forms and the login, stored in the database (table `attempts`).
+ * They used to live in the memory of one server process; on Vercel several short-lived instances answer in turn,
+ * so each kept its own count and the limits barely applied. The database is shared by all of them.
  */
-const buckets = new Map<string, number[]>();
 
-export function rateLimited(key: string, max = 5, windowMs = 60_000) {
-  const now = Date.now();
-  const recent = (buckets.get(key) ?? []).filter((t) => now - t < windowMs);
-  recent.push(now);
-  buckets.set(key, recent);
-  if (buckets.size > 5000) {
-    for (const [k, times] of buckets) if (times.every((t) => now - t >= windowMs)) buckets.delete(k);
-  }
-  return recent.length > max;
+async function recent(key: string, windowMs: number) {
+  const [row] = await db
+    .select({ n: count() })
+    .from(attempts)
+    .where(and(eq(attempts.key, key), gte(attempts.at, new Date(Date.now() - windowMs))));
+  return row?.n ?? 0;
+}
+
+/** Records one request and returns true when the caller has made more than `max` in the last `windowMs`. */
+export async function rateLimited(key: string, max = 5, windowMs = 60_000) {
+  await db.insert(attempts).values({ key });
+  return (await recent(key, windowMs)) > max;
 }
 
 /**
  * Failure counters (login, second step): only failed attempts count, so a user who signs in often is never blocked.
  * `tooManyFailures` checks without recording; `recordFailure` adds one; `clearFailures` resets after a success.
  */
-export function tooManyFailures(key: string, max: number, windowMs: number) {
-  const now = Date.now();
-  return (buckets.get(key) ?? []).filter((t) => now - t < windowMs).length >= max;
+export async function tooManyFailures(key: string, max: number, windowMs: number) {
+  return (await recent(key, windowMs)) >= max;
 }
 
-export function recordFailure(key: string) {
-  const list = buckets.get(key) ?? [];
-  list.push(Date.now());
-  buckets.set(key, list);
+export async function recordFailure(key: string) {
+  await db.insert(attempts).values({ key });
 }
 
-export function clearFailures(key: string) {
-  buckets.delete(key);
+export async function clearFailures(key: string) {
+  await db.delete(attempts).where(eq(attempts.key, key));
+}
+
+/** Cron: attempts older than a day are no longer needed by any limit (the longest window is one hour). */
+export async function purgeOldAttempts(now = new Date()) {
+  const rows = await db
+    .delete(attempts)
+    .where(lt(attempts.at, new Date(now.getTime() - 86_400_000)))
+    .returning({ id: attempts.id });
+  return rows.length;
 }
 
 /** Visitor IP from the proxy headers (Vercel / nginx), for rate limiting only. */

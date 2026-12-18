@@ -190,6 +190,13 @@
       "when": 1795684420399,
       "tag": "0026_clear_pipeline_keep_delivery_test",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797602614856,
+      "tag": "0027_rate_limits",
+      "breakpoints": true
     }
   ]
 }

@@ -73,7 +73,7 @@ export type QuestionnaireState = {
 };
 
 export async function submitQuestionnaire(token: string, _prev: QuestionnaireState, formData: FormData): Promise<QuestionnaireState> {
-  if (rateLimited(`questionnaire:${await clientIp()}`, 10, 10 * 60_000)) {
+  if (await rateLimited(`questionnaire:${await clientIp()}`, 10, 10 * 60_000)) {
     return { error: "Trop de tentatives en peu de temps. Merci de réessayer un peu plus tard." };
   }
   const found = await findQuestionnaire(db, token);
