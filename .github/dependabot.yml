@@ -10,6 +10,10 @@ updates:
       day: monday
       timezone: Europe/Zurich
     open-pull-requests-limit: 5
+    ignore:
+      # Type definitions follow the Node.js version actually used (24, in CI and on Vercel), not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
     groups:
       # Minor and patch updates together, one PR a week; major versions come one by one (they may need code changes).
       minor-and-patch:
