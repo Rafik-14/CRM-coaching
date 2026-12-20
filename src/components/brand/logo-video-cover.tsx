@@ -16,7 +16,11 @@ import { useEffect, useRef, useState } from "react";
  *
  * Sound: browsers refuse sound before the visitor has interacted with the page. It tries with sound; if
  * refused, it plays muted and the sound comes on at the first click or key press anywhere on the page, or
- * with the « Activer le son » button. Clicking the video while the sound is on skips it.
+ * with the « Activer le son » button. A click never stops it: it plays to the end like an animation
+ * (Escape skips it, and logging in still takes priority).
+ *
+ * It must look like an animation, not a video: no browser controls, no picture-in-picture or cast button,
+ * no right-click video menu, not reachable with the keyboard or announced by screen readers.
  */
 const SEEN = "jg-login-intro-seen";
 const SRC_720 = "/brand/intro/jg-intro-v5-720.mp4";
@@ -106,7 +110,10 @@ export function LogoVideoCover() {
     window.addEventListener("submit", onSubmit, { capture: true });
 
     // The first interaction anywhere on the page counts as permission for sound.
-    const onFirst = () => unmute();
+    const onFirst = (e: Event) => {
+      if (e instanceof KeyboardEvent && e.key === "Escape") return leave();
+      unmute();
+    };
     window.addEventListener("pointerdown", onFirst, { capture: true });
     window.addEventListener("keydown", onFirst, { capture: true });
     return () => {
@@ -137,9 +144,8 @@ export function LogoVideoCover() {
   return (
     <div
       ref={root}
-      onClick={() => (video.current?.muted ? unmute() : setLeaving(true))}
-      title={muted ? "Activer le son" : "Passer l’animation"}
-      className="absolute inset-0 z-10 cursor-pointer overflow-hidden bg-navy transition-transform ease-in-out will-change-transform"
+      onClick={unmute}
+      className="absolute inset-0 z-10 overflow-hidden bg-navy transition-transform ease-in-out will-change-transform"
       style={{ transform: leaving ? "translateY(-100%)" : "none", transitionDuration: `${SLIDE_MS}ms` }}
     >
       {/* Square video made for this panel: it fills it; on narrow panels only the left and right edges (background only) are trimmed. */}
@@ -149,9 +155,14 @@ export function LogoVideoCover() {
         playsInline
         preload="none"
         disableRemotePlayback
+        disablePictureInPicture
+        controlsList="nodownload nofullscreen noremoteplayback noplaybackrate"
+        aria-hidden
+        tabIndex={-1}
+        onContextMenu={(e) => e.preventDefault()}
         onEnded={() => setLeaving(true)}
         onError={() => setLeaving(true)}
-        className="absolute inset-0 size-full object-cover"
+        className="pointer-events-none absolute inset-0 size-full object-cover select-none"
       />
       {muted && (
         <button
