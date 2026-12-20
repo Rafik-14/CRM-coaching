@@ -1013,3 +1013,88 @@ main td { font-variant-numeric: tabular-nums; }
   .jg-vs-o2 { max-width: 330px; }
   .jg-vs-foot-title i { display: none; }
 }
+
+/* ---------- JG components (look only; ideas from uiverse.io, MIT, rebuilt in the brand) ---------- */
+
+/* Site buttons: the outline ones fill from the left, the solid ones get a light streak on hover. */
+.jg-fx-fill::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--jg-fx);
+  transform: scaleX(0); transform-origin: left; transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.jg-fx-fill:hover::before, .jg-fx-fill:focus-visible::before { transform: scaleX(1); }
+.jg-fx-shine::after {
+  content: ""; position: absolute; top: -10%; bottom: -10%; left: -45%; width: 25%; z-index: -1;
+  background: rgb(255 255 255 / 0.2); transform: skewX(-20deg); transition: left 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.jg-fx-shine:hover::after, .jg-fx-shine:focus-visible::after { left: 125%; }
+
+/* Checkboxes (site and CRM): navy box, gold tick that appears with a short animation.
+   Size and spacing still come from each checkbox's own classes. .jg-native keeps the browser's look. */
+input[type="checkbox"]:not(.jg-native) {
+  appearance: none; -webkit-appearance: none; display: inline-grid; place-content: center; flex-shrink: 0;
+  min-width: 16px; min-height: 16px; cursor: pointer; border-radius: 4px; background: var(--jg-white);
+  border: 1.5px solid color-mix(in oklab, var(--jg-navy) 60%, white); transition: background-color 0.2s, border-color 0.2s;
+}
+input[type="checkbox"]:not(.jg-native)::before {
+  content: ""; width: 0.62em; height: 0.62em; font-size: inherit; background: var(--jg-gold);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  transform: scale(0); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+input[type="checkbox"]:not(.jg-native):checked { background: var(--jg-navy); border-color: var(--jg-navy); }
+input[type="checkbox"]:not(.jg-native):checked::before { transform: scale(1); }
+input[type="checkbox"]:not(.jg-native):focus-visible { outline: 2px solid var(--jg-navy); outline-offset: 2px; }
+input[type="checkbox"]:not(.jg-native):disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* On/off settings: the same checkbox, drawn as a switch (navy when on, gold knob). */
+input[type="checkbox"].jg-switch:not(.jg-native) {
+  width: 44px; height: 24px; min-width: 44px; border-radius: 999px; place-content: center start; padding: 0 2px;
+}
+input[type="checkbox"].jg-switch:not(.jg-native)::before {
+  width: 16px; height: 16px; border-radius: 50%; clip-path: none; background: var(--jg-navy);
+  transform: none; transition: transform 0.3s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.3s;
+}
+input[type="checkbox"].jg-switch:not(.jg-native):checked::before { transform: translateX(20px); background: var(--jg-gold); }
+
+/* ---------- Light motion on the public site (subtle, once, never in the way) ---------- */
+
+/* Footer links: a gold underline slides up on hover. */
+.jg-ulink { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1.5px; text-underline-offset: 9px;
+  transition: color 0.25s, text-decoration-color 0.3s, text-underline-offset 0.3s; }
+.jg-ulink:hover, .jg-ulink:focus-visible { text-decoration-color: var(--jg-gold); text-underline-offset: 4px; }
+
+/* Arrows in links and buttons nudge forward on hover. */
+#contenu :is(a, button) svg.lucide-arrow-right, footer :is(a, button) svg.lucide-arrow-right { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+#contenu :is(a, button):is(:hover, :focus-visible) svg.lucide-arrow-right, footer :is(a, button):is(:hover, :focus-visible) svg.lucide-arrow-right { transform: translateX(4px); }
+
+/* Card photos zoom in slightly; the event graphic's rings drift. */
+.jg-zoom { transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+.group:hover .jg-zoom { transform: scale(1.04); }
+.jg-drift { transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.group:hover .jg-drift { transform: translate(-10px, 10px); }
+
+/* FAQ and other folding sections: the answer slides in. */
+#contenu details[open] > :not(summary) { animation: jg-unfold 0.35s ease-out; }
+@keyframes jg-unfold { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Floating contact button: two soft rings a few seconds after arrival, then it stays still. */
+.jg-ping { position: relative; }
+.jg-ping::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 0 rgb(37 211 102 / 0.55);
+  animation: jg-ping 1.6s ease-out 3s 2; }
+@keyframes jg-ping { to { box-shadow: 0 0 0 16px rgb(37 211 102 / 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-ulink, .jg-zoom, .jg-drift, #contenu :is(a, button) svg.lucide-arrow-right, footer :is(a, button) svg.lucide-arrow-right { transition: none; }
+  .group:hover .jg-zoom, .group:hover .jg-drift { transform: none; }
+  #contenu details[open] > :not(summary), .jg-ping::after { animation: none; }
+}
+
+/* CRM dark mode: gold box and navy tick, so the ticked state stays visible on a dark background. */
+.dark input[type="checkbox"]:not(.jg-native) { background: transparent; border-color: color-mix(in oklab, var(--jg-ivory) 55%, transparent); }
+.dark input[type="checkbox"]:not(.jg-native)::before { background: var(--jg-navy); }
+.dark input[type="checkbox"]:not(.jg-native):checked { background: var(--jg-gold); border-color: var(--jg-gold); }
+.dark input[type="checkbox"].jg-switch:not(.jg-native)::before { background: var(--jg-ivory); }
+.dark input[type="checkbox"].jg-switch:not(.jg-native):checked::before { background: var(--jg-navy); }
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-fx-fill::before, .jg-fx-shine::after, input[type="checkbox"]:not(.jg-native), input[type="checkbox"]:not(.jg-native)::before { transition: none; }
+}

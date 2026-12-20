@@ -34,11 +34,11 @@ export function seatsLabel(e: { free: number | null; waitlistEnabled: boolean; r
 export function EventVisual({ coverId, startsAt, kind, className }: { coverId: string | null; startsAt: Date; kind: string; className?: string }) {
   if (coverId) {
     // eslint-disable-next-line @next/next/no-img-element -- served by our own route, already resized
-    return <img src={photoSrc(coverId)} alt="" loading="lazy" className={cn("aspect-[16/9] w-full object-cover", className)} />;
+    return <img src={photoSrc(coverId)} alt="" loading="lazy" className={cn("jg-zoom aspect-[16/9] w-full object-cover", className)} />;
   }
   return (
     <div aria-hidden className={cn("relative flex aspect-[16/9] w-full items-end overflow-hidden bg-navy p-6 text-white", className)}>
-      <span className="absolute -top-10 -right-10 size-48 rounded-full border-[18px] border-gold/25" />
+      <span className="jg-drift absolute -top-10 -right-10 size-48 rounded-full border-[18px] border-gold/25" />
       <span className="absolute top-6 right-8 size-20 rounded-full border-2 border-white/15" />
       <div>
         <p className="font-heading text-[13px] font-semibold tracking-[0.16em] text-gold uppercase">{kindLabel(kind)}</p>
@@ -72,7 +72,7 @@ export function UpcomingEventCard({ e }: { e: UpcomingCardEvent }) {
   return (
     <Link
       href={`/evenements/${e.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-[var(--jg-light-gray)] bg-white transition-[border-color,translate] duration-200 hover:-translate-y-px hover:border-navy"
+      className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-[var(--jg-light-gray)] bg-white transition-[border-color,translate,box-shadow] duration-300 hover:-translate-y-1 hover:border-navy hover:shadow-[0_14px_32px_rgba(23,37,54,0.12)] motion-reduce:hover:translate-y-0"
     >
       <EventVisual coverId={e.coverId} startsAt={e.startsAt} kind={e.kind} />
       <div className="flex flex-1 flex-col p-6 md:p-7">
@@ -118,7 +118,7 @@ export function PastEventCard({ e }: { e: PastCardEvent }) {
   return (
     <Link
       href={`/evenements/${e.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-[var(--jg-light-gray)] bg-white transition-colors duration-200 hover:border-navy"
+      className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-[var(--jg-light-gray)] bg-white transition-[border-color,translate,box-shadow] duration-300 hover:-translate-y-1 hover:border-navy hover:shadow-[0_14px_32px_rgba(23,37,54,0.12)] motion-reduce:hover:translate-y-0"
     >
       <EventVisual coverId={e.coverId} startsAt={e.startsAt} kind={e.kind} className="aspect-[3/2]" />
       <div className="flex flex-1 flex-col p-5">
