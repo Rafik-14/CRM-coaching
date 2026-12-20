@@ -79,10 +79,12 @@ export default function EventsPage({ searchParams }: PageProps<"/evenements">) {
       <Section tone="navy">
         <Container className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
           <SectionHeading eyebrow="Retour en vidéo" title="« Et si nos mots changeaient tout ? »">
+            <p>Une parole peut rassurer, mobiliser, blesser ou faire grandir.</p>
             <p>
-              Quelques moments de l’atelier du 26 novembre 2026 à Ville-la-Grand : comprendre comment notre façon de parler influence nos émotions,
+              Le 26 novembre 2026, à Ville-la-Grand, nous avons exploré le pouvoir souvent invisible de nos mots et leur influence sur nos émotions,
               nos comportements et nos relations.
             </p>
+            <p>Quelques instants d’une conférence pour porter un autre regard sur notre façon de communiquer.</p>
           </SectionHeading>
           <EventVideo
             loopSrc={VIDEO.loop}
@@ -113,6 +115,7 @@ async function EventLists({ searchParams }: { searchParams: PageProps<"/evenemen
 
   const upcomingShown = upcoming.filter((e) => !type || e.kind === type);
   const showPoster = (!type || type === POSTER.kind) && new Date() < new Date(POSTER.until);
+  const hasUpcoming = upcomingShown.length > 0 || showPoster;
   const pastFiltered = past.filter((e) => (!type || e.kind === type) && (!audience || e.audience === audience));
   const showFilters = past.length >= FILTERS_FROM || (upcoming.length > 0 && past.length > 0 && new Set([...upcoming, ...past].map((e) => e.kind)).size > 1);
   const href = (patch: Record<string, string | null>) => {
@@ -139,8 +142,19 @@ async function EventLists({ searchParams }: { searchParams: PageProps<"/evenemen
               ))}
             </nav>
           )}
-          <h2 className="jg-h2">Prochains événements</h2>
-          {upcomingShown.length || showPoster ? (
+          {/* With dates to show, a plain heading; with none, the « coming soon » heading and intro. */}
+          {hasUpcoming ? (
+            <h2 className="jg-h2">Prochains événements</h2>
+          ) : (
+            <>
+              <h2 className="jg-h2">Les prochaines rencontres se préparent</h2>
+              <p className="mt-4 max-w-[760px]">
+                Conférences, ateliers et temps d’échange&nbsp;: de nouvelles occasions de partager, d’explorer et de porter un autre regard sur ce qui nous
+                entoure.
+              </p>
+            </>
+          )}
+          {hasUpcoming ? (
             <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {showPoster && (
                 <li>
@@ -161,8 +175,8 @@ async function EventLists({ searchParams }: { searchParams: PageProps<"/evenemen
             </ul>
           ) : (
             <div className="mt-8 rounded-[12px] border border-[var(--jg-light-gray)] bg-white p-7 md:p-9">
-              <p className="jg-h4 font-heading font-semibold text-navy">Pas de date annoncée pour le moment.</p>
-              <p className="mt-2 max-w-[640px]">Les prochaines conférences et ateliers arrivent bientôt. En attendant, parlons de votre situation.</p>
+              <p className="jg-h4 font-heading font-semibold text-navy">Les prochaines dates seront dévoilées ici.</p>
+              <p className="mt-2 max-w-[640px]">En attendant, une envie de collaboration, un projet ou un sujet à faire émerger&nbsp;? Échangeons.</p>
               <BookingButton source="evenements-vide" className="mt-6" />
             </div>
           )}
