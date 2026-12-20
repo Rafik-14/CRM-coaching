@@ -19,9 +19,9 @@ import { useEffect, useRef, useState } from "react";
  * with the « Activer le son » button. Clicking the video while the sound is on skips it.
  */
 const SEEN = "jg-login-intro-seen";
-const SRC_720 = "/brand/intro/jg-intro-v4-720.mp4";
-const SRC_1080 = "/brand/intro/jg-intro-v4-1080.mp4";
-const POSTER = "/brand/intro/jg-intro-v4-poster.jpg";
+const SRC_720 = "/brand/intro/jg-intro-v5-720.mp4";
+const SRC_1080 = "/brand/intro/jg-intro-v5-1080.mp4";
+const POSTER = "/brand/intro/jg-intro-v5-poster.jpg";
 const SLIDE_MS = 900;
 const START_DEADLINE_MS = 6000; // from the page load: not playing by then -> no intro this time
 const STALL_MS = 1500; // a pause in playback longer than this -> leave instead of freezing
