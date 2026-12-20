@@ -559,7 +559,7 @@ export function BookingSettingsForm({ settings }: { settings: BookingSettings })
   return (
     <form action={formAction} className="grid gap-6">
       <label className="flex items-center gap-3 text-sm font-medium">
-        <input type="checkbox" name="enabled" defaultChecked={settings.enabled} className="size-4 accent-primary" />
+        <input type="checkbox" name="enabled" defaultChecked={settings.enabled} className="jg-switch" />
         Réservation en ligne ouverte (site et liens clients)
       </label>
 

@@ -108,7 +108,7 @@ export function ReportStep({ initial, end, callbackText }: { initial: DeliverySt
         </label>
         <div className="mt-2 grid gap-3 border-t border-[#F8F6F2]/12 pt-5">
           <label className="flex cursor-pointer items-start gap-3 text-[14px] leading-[1.6] font-light text-[#F8F6F2]/85">
-            <input type="checkbox" checked={callback} onChange={(e) => setCallback(e.target.checked)} className="mt-1 size-4 accent-[#D4A866]" />
+            <input type="checkbox" checked={callback} onChange={(e) => setCallback(e.target.checked)} className="jg-native mt-1 size-4 accent-[#D4A866]" />
             <span>
               {callbackText} <span className="text-[#F8F6F2]/55">(facultatif)</span>
             </span>

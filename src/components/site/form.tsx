@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /** Website form controls (brief: 7 px radius, light grey border, 48 px+ tall, visible focus). */
 export const inputClass =
-  "block w-full rounded-[7px] border border-[color-mix(in_oklab,var(--jg-light-gray)_70%,var(--jg-anthracite))] bg-white px-4 py-3 text-[1rem] text-[var(--jg-anthracite)] placeholder:text-[color-mix(in_oklab,var(--jg-anthracite)_55%,white)] transition-colors focus:border-navy focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy aria-invalid:border-[#b42318] min-h-12";
+  "block w-full rounded-[7px] border border-[color-mix(in_oklab,var(--jg-light-gray)_70%,var(--jg-anthracite))] bg-white px-4 py-3 text-[1rem] text-[var(--jg-anthracite)] placeholder:text-[color-mix(in_oklab,var(--jg-anthracite)_55%,white)] transition-[border-color,box-shadow] focus:border-navy focus:shadow-[inset_0_-2px_0_var(--jg-gold)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-navy aria-invalid:border-[#b42318] min-h-12";
 
 export function Field({
   label,
