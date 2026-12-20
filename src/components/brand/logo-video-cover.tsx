@@ -19,9 +19,9 @@ import { useEffect, useRef, useState } from "react";
  * with the « Activer le son » button. Clicking the video while the sound is on skips it.
  */
 const SEEN = "jg-login-intro-seen";
-const SRC_720 = "/brand/intro/jg-intro-v3-720.mp4";
-const SRC_1080 = "/brand/intro/jg-intro-v3-1080.mp4";
-const POSTER = "/brand/intro/jg-intro-v3-poster.jpg";
+const SRC_720 = "/brand/intro/jg-intro-v4-720.mp4";
+const SRC_1080 = "/brand/intro/jg-intro-v4-1080.mp4";
+const POSTER = "/brand/intro/jg-intro-v4-poster.jpg";
 const SLIDE_MS = 900;
 const START_DEADLINE_MS = 6000; // from the page load: not playing by then -> no intro this time
 const STALL_MS = 1500; // a pause in playback longer than this -> leave instead of freezing
@@ -142,7 +142,7 @@ export function LogoVideoCover() {
       className="absolute inset-0 z-10 cursor-pointer overflow-hidden bg-navy transition-transform ease-in-out will-change-transform"
       style={{ transform: leaving ? "translateY(-100%)" : "none", transitionDuration: `${SLIDE_MS}ms` }}
     >
-      {/* Square video made for this panel: it fills it; only the outer margin (background only) is trimmed. */}
+      {/* Square video made for this panel: it fills it; on narrow panels only the left and right edges (background only) are trimmed. */}
       <video
         ref={video}
         poster={POSTER}
