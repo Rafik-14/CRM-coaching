@@ -24,12 +24,13 @@ export type SiteLead = {
   source?: string | null;
 };
 
-export async function findOrCreateSiteContact(lead: SiteLead, note?: string | null) {
+/** `executor`: the transaction in progress, so the contact exists only if the rest succeeds. */
+export async function findOrCreateSiteContact(lead: SiteLead, note?: string | null, executor: Pick<typeof db, "query" | "insert" | "update"> = db) {
   // Case-insensitive: « Marie.Dupont@… » typed in the CRM is the same person as « marie.dupont@… » from the site.
-  const existing = await db.query.contacts.findFirst({ where: sql`lower(${contacts.email}) = ${lead.email.trim().toLowerCase()}` });
+  const existing = await executor.query.contacts.findFirst({ where: sql`lower(${contacts.email}) = ${lead.email.trim().toLowerCase()}` });
   if (existing) {
     // Keep what the coach already entered; only fill gaps and keep the message in the notes.
-    await db
+    await executor
       .update(contacts)
       .set({
         phone: existing.phone ?? lead.phone ?? null,
@@ -42,8 +43,8 @@ export async function findOrCreateSiteContact(lead: SiteLead, note?: string | nu
     return { contactId: existing.id, created: false };
   }
 
-  const firstStage = await db.query.pipelineStages.findFirst({ orderBy: asc(pipelineStages.position) });
-  const [created] = await db
+  const firstStage = await executor.query.pipelineStages.findFirst({ orderBy: asc(pipelineStages.position) });
+  const [created] = await executor
     .insert(contacts)
     .values({
       firstName: lead.firstName,
@@ -54,7 +55,7 @@ export async function findOrCreateSiteContact(lead: SiteLead, note?: string | nu
       segment: lead.segment ?? null,
       subSegment: lead.subSegment ?? null,
       stake: lead.stake ?? null,
-      currency: await currencyFor(null),
+      currency: await currencyFor(null, null, executor),
       stageId: firstStage?.id ?? null,
       notes: note || null,
     })

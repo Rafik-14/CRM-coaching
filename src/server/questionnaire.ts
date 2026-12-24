@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/server/db";
 import { intakeResponses, settings } from "@/server/db/schema";
 import { requireCoach } from "@/server/dal";
@@ -30,8 +30,9 @@ export async function getContactQuestionnaire(contactId: string) {
   const [answered] = await db
     .select()
     .from(intakeResponses)
-    .where(eq(intakeResponses.contactId, contactId))
+    // Unanswered ones have no date, and PostgreSQL would put them first.
+    .where(and(eq(intakeResponses.contactId, contactId), isNotNull(intakeResponses.submittedAt)))
     .orderBy(desc(intakeResponses.submittedAt))
     .limit(1);
-  return { latest: latest ?? null, answered: answered?.submittedAt ? answered : null };
+  return { latest: latest ?? null, answered: answered ?? null };
 }

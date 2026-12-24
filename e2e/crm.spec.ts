@@ -38,6 +38,54 @@ test.describe("CRM", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Dominique");
   });
 
+  test("deux séances ne peuvent pas se chevaucher, à la création comme au déplacement", async ({ page }) => {
+    // A free day far ahead, different at each run.
+    const day = String(1 + Math.floor(Math.random() * 28));
+    const newProspect = async (firstName: string) => {
+      const email = testEmail("agenda");
+      await page.goto("/contacts");
+      await page.getByRole("button", { name: "Nouveau contact" }).first().click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByLabel("Prénom *").fill(firstName);
+      await dialog.getByLabel("E-mail", { exact: true }).fill(email);
+      await dialog.getByRole("button", { name: "Enregistrer" }).click();
+      await expect(dialog).toBeHidden();
+      return email;
+    };
+    const schedule = async (time: string) => {
+      await page.getByRole("button", { name: "Planifier un échange stratégique" }).first().click();
+      const dialog = page.getByRole("dialog");
+      for (let i = 0; i < 8; i++) await dialog.getByRole("button", { name: "Mois suivant" }).click();
+      await dialog.getByRole("button", { name: day, exact: true }).click();
+      await dialog.getByRole("button", { name: time, exact: true }).click();
+      await dialog.getByRole("button", { name: "Confirmer la séance" }).click();
+      return dialog;
+    };
+
+    await openContact(page, await newProspect("Première"), "apercu");
+    await expect(await schedule("10:00")).toBeHidden();
+
+    await openContact(page, await newProspect("Deuxième"), "apercu");
+    const dialog = await schedule("10:00");
+    await expect(page.getByText(/chevauche une autre séance/).first()).toBeVisible();
+    await dialog.getByRole("button", { name: "10:30", exact: true }).click();
+    await dialog.getByRole("button", { name: "Confirmer la séance" }).click();
+    await expect(dialog).toBeHidden();
+
+    await page.goto(`${page.url().split("?")[0]}?onglet=seances`);
+    await page.getByRole("button", { name: "Actions de la séance" }).first().click();
+    await page.getByRole("menuitem", { name: /Reprogrammer/ }).click();
+    const move = page.getByRole("dialog");
+    // The time shown is the coach's (Europe/Zurich), whatever the zone of the browser.
+    await expect(move.getByLabel("Heure")).toHaveValue("10:30");
+    await move.getByLabel("Heure").fill("10:10");
+    await move.getByRole("button", { name: "Reprogrammer" }).click();
+    await expect(page.getByText(/chevauche une autre séance/).first()).toBeVisible();
+    await move.getByLabel("Heure").fill("11:00");
+    await move.getByRole("button", { name: "Reprogrammer" }).click();
+    await expect(move).toBeHidden();
+  });
+
   test("ajouter une tâche puis la cocher", async ({ page }) => {
     const title = `Tâche e2e ${Date.now()}`;
     await page.goto("/taches");

@@ -4,13 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { CinemaHUD } from "@/components/revelateur/cinema/hud";
+import { ConfirmAddress } from "@/components/revelateur/cinema/confirm-address";
 import { ReportStep } from "@/components/revelateur/cinema/report-step";
 import { db } from "@/server/db";
 import { CALLBACK_CONSENT } from "@/server/revelateur/crm";
-import { deliveryOf, stateOf, verifyDelivery } from "@/server/revelateur/delivery";
+import { findByLink, stateOf } from "@/server/revelateur/delivery";
 import { revelateurEnabled } from "@/server/revelateur/flag";
 import { END_TEXT, OWNERSHIP_NOTICE } from "@/server/revelateur/questionnaire";
-import { runDelivery } from "@/server/revelateur/send-delivery";
 
 /** Builds the PDF and talks to the mail server: allow up to 60 s (the Hobby plan's maximum). */
 export const maxDuration = 60;
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The link of the address-confirmation e-mail: confirms the address, then sends the report. */
+/** The link of the address-confirmation e-mail. Opening it only reads; the button confirms and sends the report. */
 export default function ReportLinkPage({ params }: { params: Promise<{ token: string }> }) {
   return (
     <Suspense
@@ -38,7 +38,8 @@ export default function ReportLinkPage({ params }: { params: Promise<{ token: st
 async function Confirm({ params }: { params: Promise<{ token: string }> }) {
   await connection();
   if (!revelateurEnabled()) notFound();
-  const v = await verifyDelivery(db, (await params).token);
+  const { token } = await params;
+  const v = await findByLink(db, token);
 
   let body: React.ReactNode;
   if (!v.ok) {
@@ -57,10 +58,13 @@ async function Confirm({ params }: { params: Promise<{ token: string }> }) {
       </div>
     );
   } else {
-    // Send right away when possible; otherwise the scheduled job keeps trying (same PDF, no recalculation).
-    if (v.delivery.status === "awaiting_report" || v.delivery.status === "failed") await runDelivery(v.delivery.id);
-    const state = stateOf(await deliveryOf(db, v.delivery.sessionId));
-    body = <ReportStep initial={state} end={END_TEXT} callbackText={CALLBACK_CONSENT.text} />;
+    const state = stateOf(v.delivery);
+    body =
+      state.status === "awaiting_verification" ? (
+        <ConfirmAddress token={token} email={state.email} end={END_TEXT} callbackText={CALLBACK_CONSENT.text} />
+      ) : (
+        <ReportStep initial={state} end={END_TEXT} callbackText={CALLBACK_CONSENT.text} />
+      );
   }
 
   return (

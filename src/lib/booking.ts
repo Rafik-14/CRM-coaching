@@ -56,7 +56,7 @@ export const WEEKDAYS = [
 
 export const SLOT_LENGTHS = [20, 30, 45, 60] as const;
 export const BUFFERS = [0, 5, 10, 15, 30] as const;
-export const SESSION_LENGTHS = [45, 60, 90] as const;
+export const SESSION_LENGTHS = [45, 60, 75, 90] as const;
 
 const toMinutes = (hhmm: string) => {
   const [h, m] = hhmm.split(":").map(Number);
@@ -176,6 +176,19 @@ export function zonedTimeToUtc(year: number, month: number, day: number, minutes
   const second = offsetAt(ts);
   if (wall - second !== ts) ts = wall - second;
   return new Date(ts);
+}
+
+/** « 2027-03-14 » and « 09:30 » as read on a clock in `timeZone` → exact instant. */
+export function wallTimeToUtc(date: string, time: string, timeZone: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  return zonedTimeToUtc(y, m, d, toMinutes(time), timeZone);
+}
+
+/** The reverse: date and time of an instant on a clock in `timeZone`, as form fields expect them. */
+export function wallTime(at: Date, timeZone: string) {
+  const p = zonedParts(at.getTime(), timeZone);
+  const two = (n: number) => String(n).padStart(2, "0");
+  return { date: `${p.year}-${two(p.month)}-${two(p.day)}`, time: `${two(p.hour)}:${two(p.minute)}` };
 }
 
 // ------------------------------------------------------------------ slots

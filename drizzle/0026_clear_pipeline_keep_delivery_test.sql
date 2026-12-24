@@ -1,9 +1,4 @@
--- One-time cleanup before delivery: remove every CRM contact except the delivery test ("Test Livraison").
--- Guarded: does nothing on a database without that contact. Cascades: clients, sessions, notes, goals, sold offers, tasks, registrations link (set null).
-DO $$
-BEGIN
-  IF EXISTS (SELECT 1 FROM "contacts" WHERE "first_name" = 'Test Livraison') THEN
-    DELETE FROM "email_log" WHERE "contact_id" IN (SELECT "id" FROM "contacts" WHERE "first_name" IS DISTINCT FROM 'Test Livraison');
-    DELETE FROM "contacts" WHERE "first_name" IS DISTINCT FROM 'Test Livraison';
-  END IF;
-END $$;
+-- Deliberately empty since 24 Dec 2026 (audit). This was the one-time cleanup before delivery: it deleted every CRM
+-- contact except « Test Livraison ». Databases that already ran it are not affected (a migration never runs twice);
+-- any other database could hold real contacts, which a deployment must never delete.
+SELECT 1;

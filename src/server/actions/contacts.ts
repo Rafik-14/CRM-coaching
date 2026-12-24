@@ -6,11 +6,13 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/server/db";
 import { SITE_CASES_TAG } from "@/server/queries/site";
-import { activityLog, clients, contacts, pipelineStages, tasks } from "@/server/db/schema";
+import { activityLog, clients, contacts, documents, pipelineStages, tasks } from "@/server/db/schema";
 import { requireCoach } from "@/server/dal";
 import { contactSchema } from "@/lib/validations/contact";
 import { currencyFor } from "@/server/business";
+import { queueFileDeletions, runFileDeletions } from "@/server/file-cleanup";
 import { onBecameClient } from "@/server/sequences";
+import { removeStoredFile } from "@/server/storage";
 
 export type FormState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string[]> };
 
@@ -108,7 +110,19 @@ export async function moveContactToStage(contactId: string, stageId: string) {
 export async function deleteContact(id: string) {
   const user = await requireCoach();
   const contactId = z.uuid().parse(id);
-  await db.delete(contacts).where(eq(contacts.id, contactId));
+  // The client's documents go with the contact: the files too, not only their rows.
+  const paths = await db.transaction(async (tx) => {
+    const files = await tx
+      .select({ path: documents.storagePath })
+      .from(documents)
+      .innerJoin(clients, eq(clients.id, documents.clientId))
+      .where(eq(clients.contactId, contactId));
+    const list = files.map((f) => f.path);
+    await queueFileDeletions(tx, list);
+    await tx.delete(contacts).where(eq(contacts.id, contactId));
+    return list;
+  });
+  await runFileDeletions(db, removeStoredFile, { paths });
   await db.insert(activityLog).values({ actorId: user.id, entity: "contact", entityId: contactId, action: "deleted" });
   updateTag(SITE_CASES_TAG);
   redirect("/contacts");

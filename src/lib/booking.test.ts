@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_BOOKING, bookingSettingsSchema, computeAvailability, exceptionFormSchema, zonedTimeToUtc } from "./booking";
+import { DEFAULT_BOOKING, bookingSettingsSchema, computeAvailability, exceptionFormSchema, wallTime, wallTimeToUtc, zonedTimeToUtc } from "./booking";
 
 const TZ = "Europe/Zurich";
 
@@ -10,6 +10,16 @@ describe("zonedTimeToUtc", () => {
   });
   it("handles winter time (UTC+1), the day after the change", () => {
     assert.equal(zonedTimeToUtc(2026, 10, 26, 9 * 60, TZ).toISOString(), "2026-10-26T08:00:00.000Z");
+  });
+});
+
+describe("form times in the coach's time zone", () => {
+  it("gives the same instant whatever the device, on both sides of the time change", () => {
+    assert.equal(wallTimeToUtc("2027-03-26", "09:30", TZ).toISOString(), "2027-03-26T08:30:00.000Z");
+    assert.equal(wallTimeToUtc("2027-03-29", "09:30", TZ).toISOString(), "2027-03-29T07:30:00.000Z");
+  });
+  it("shows an instant back as it was typed", () => {
+    assert.deepEqual(wallTime(wallTimeToUtc("2027-03-29", "00:15", TZ), TZ), { date: "2027-03-29", time: "00:15" });
   });
 });
 

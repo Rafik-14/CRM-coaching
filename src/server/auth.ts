@@ -24,6 +24,9 @@ export const auth = betterAuth({
     disableSignUp: true,
     minPasswordLength: 10,
   },
+  // Password sign-in goes through the login form only (actions/auth.ts), which counts the failed tries per account.
+  // Left open, /api/auth/sign-in/email would allow guessing around that limit.
+  disabledPaths: ["/sign-in/email"],
   user: {
     additionalFields: {
       role: { type: "string", required: false, defaultValue: "client", input: false },

@@ -40,9 +40,10 @@ const nextConfig: NextConfig = {
   // …and since it is required at runtime, ship it explicitly in the standalone build (pages using the scanner).
   outputFileTracingIncludes: {
     "/contacts/**": ["./node_modules/@techstark/opencv-js/package.json", "./node_modules/@techstark/opencv-js/dist/opencv.js"],
-    // Révélateur report PDF: brand fonts read from disk when the report is built (link page + cron).
+    // Révélateur report PDF: brand fonts read from disk when the report is built (link page, cron, coach's CRM).
     "/revelateur/**": ["./src/server/revelateur/report-fonts/*"],
     "/api/cron/**": ["./src/server/revelateur/report-fonts/*"],
+    "/test-signature/**": ["./src/server/revelateur/report-fonts/*"],
   },
   experimental: {
     // Going back to a CRM page seen less than 30 s ago shows it at once, without asking the server again.
