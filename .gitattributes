@@ -1,0 +1,4 @@
+# Files used on the Linux server keep Linux line endings, also when checked out on Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf
+deploy/** text eol=lf

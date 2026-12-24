@@ -21,7 +21,8 @@ export default function RevelateurLayout({ children }: { children: React.ReactNo
       </main>
       {/* Visit statistics (Vercel Web Analytics); Suspense: it reads the page address. */}
       <Suspense fallback={null}>
-        <SiteAnalytics />
+        {/* Vercel only: its script does not exist on another server. */}
+        {process.env.VERCEL && <SiteAnalytics />}
       </Suspense>
     </div>
   );
