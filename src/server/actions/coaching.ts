@@ -7,6 +7,9 @@ import { db } from "@/server/db";
 import { SITE_CASES_TAG } from "@/server/queries/site";
 import { activityLog, clients, coachingSessions, contacts, pipelineStages } from "@/server/db/schema";
 import { requireCoach } from "@/server/dal";
+import { SLOT_TAKEN, lockAndCheckSlot } from "@/server/booking";
+import { wallTimeToUtc } from "@/lib/booking";
+import { APP_TIME_ZONE } from "@/lib/format";
 import { onCoachingFinished } from "@/server/sequences";
 import { advanceProspectAfterEchange } from "@/server/pipeline-automation";
 import { DISCOVERY_TYPE, caseStudySchema, closeCoachingSchema, scheduleSessionSchema } from "@/lib/validations/coaching";
@@ -21,13 +24,6 @@ export type ActionState = {
 
 async function getClientForContact(contactId: string) {
   return db.query.clients.findFirst({ where: eq(clients.contactId, contactId) });
-}
-
-/** Local date + time (coach's browser) → exact instant. */
-function toInstant(date: string, time: string, tzOffset: number) {
-  const [y, m, d] = date.split("-").map(Number);
-  const [hh, mm] = time.split(":").map(Number);
-  return new Date(Date.UTC(y, m - 1, d, hh, mm) + tzOffset * 60_000);
 }
 
 /**
@@ -47,18 +43,23 @@ export async function scheduleSession(_prev: ActionState, formData: FormData): P
     return { error: "Pour un prospect, seul un « Échange stratégique » peut être planifié." };
   }
 
-  const startsAt = toInstant(v.date, v.time, v.tzOffset);
+  const startsAt = wallTimeToUtc(v.date, v.time, APP_TIME_ZONE);
   if (startsAt.getTime() < Date.now() - 5 * 60_000) return { error: "Ce créneau est déjà passé." };
 
-  await db.insert(coachingSessions).values({
-    contactId: v.contactId,
-    clientId: client?.id ?? null,
-    startsAt,
-    durationMin: v.durationMin,
-    type: v.type,
-    location: v.location,
-    agenda: v.agenda,
+  const scheduled = await db.transaction(async (tx) => {
+    if (!(await lockAndCheckSlot(tx, { startsAt, durationMin: v.durationMin, bufferMinutes: 0 }))) return false;
+    await tx.insert(coachingSessions).values({
+      contactId: v.contactId,
+      clientId: client?.id ?? null,
+      startsAt,
+      durationMin: v.durationMin,
+      type: v.type,
+      location: v.location,
+      agenda: v.agenda,
+    });
+    return true;
   });
+  if (!scheduled) return { error: SLOT_TAKEN };
 
   await db.insert(activityLog).values({
     actorId: user.id,

@@ -16,6 +16,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { wallTime } from "@/lib/booking";
+import { APP_TIME_ZONE } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { scheduleSession, type ActionState } from "@/server/actions/coaching";
 import {
@@ -85,11 +87,8 @@ export function ScheduleSessionDialog({
       setDuration(String(DEFAULT_DURATION[DISCOVERY_TYPE]));
     }
   }
-  const today = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
+  // « Today » and the past times follow the coach's time zone, like the times he picks.
+  const today = useMemo(() => new Date(`${wallTime(new Date(), APP_TIME_ZONE).date}T00:00:00`), []);
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [date, setDate] = useState<Date | null>(null);
   const [time, setTime] = useState<string | null>(null);
@@ -117,13 +116,8 @@ export function ScheduleSessionDialog({
     return [...Array<null>(offset).fill(null), ...Array.from({ length: count }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))];
   }, [month]);
 
-  const now = new Date();
-  const isToday = date && toKey(date) === toKey(now);
-  const slotPast = (slot: string) => {
-    if (!isToday) return false;
-    const [h, m] = slot.split(":").map(Number);
-    return h * 60 + m <= now.getHours() * 60 + now.getMinutes();
-  };
+  const now = wallTime(new Date(), APP_TIME_ZONE);
+  const slotPast = (slot: string) => !!date && toKey(date) === now.date && slot <= now.time;
   const err = (f: string) => state.fieldErrors?.[f]?.[0];
   const canGoBack = month > new Date(today.getFullYear(), today.getMonth(), 1);
 
@@ -148,7 +142,6 @@ export function ScheduleSessionDialog({
           <input type="hidden" name="date" value={date ? toKey(date) : ""} />
           <input type="hidden" name="time" value={time ?? ""} />
           <input type="hidden" name="location" value={location} />
-          <input type="hidden" name="tzOffset" value={new Date().getTimezoneOffset()} />
 
           {/* Left: calendar + slots */}
           <div className="border-b border-border bg-muted/40 p-5 md:border-r md:border-b-0">

@@ -1,8 +1,7 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Clock } from "lucide-react";
 import { SectionHeading } from "@/components/site/blocks";
-import { ContactForm, ContactFormFields } from "@/components/site/contact-form";
+import { ContactForm } from "@/components/site/contact-form";
 import { DOMAINS } from "@/components/site/content";
 import { BookingButton, Container, DotList, Eyebrow, GoldLine, Section } from "@/components/site/ui";
 import { WHATSAPP, WhatsAppButton } from "@/components/site/whatsapp";
@@ -53,9 +52,7 @@ export default function ContactPage() {
               <p>Vous pouvez également me laisser un message.</p>
             </SectionHeading>
             <div className="mt-10">
-              <Suspense fallback={<ContactFormFields />}>
-                <ContactForm />
-              </Suspense>
+              <ContactForm />
             </div>
           </div>
           <aside className="self-start rounded-[12px] border border-[var(--jg-light-gray)] bg-white p-7 lg:mt-24">

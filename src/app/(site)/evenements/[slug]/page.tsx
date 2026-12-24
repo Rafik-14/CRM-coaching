@@ -155,7 +155,7 @@ function PastRecap({ event, paragraphs }: { event: Awaited<ReturnType<typeof get
             <p key={i}>{p}</p>
           ))}
           {!recap.length && !description.length && <p>Merci à toutes les personnes présentes pour ce moment partagé.</p>}
-          {event.showRecap && event.videoUrl && (
+          {event.showRecap && event.videoUrl && /^https?:\/\//i.test(event.videoUrl) && (
             <p>
               <a href={event.videoUrl} target="_blank" rel="noreferrer" className="font-heading font-semibold text-navy underline decoration-gold decoration-2 underline-offset-[6px]">
                 Voir la vidéo

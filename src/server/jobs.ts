@@ -17,6 +17,8 @@ import { dueDeliveries, releaseStuckDeliveries } from "@/server/revelateur/deliv
 import { runDelivery } from "@/server/revelateur/send-delivery";
 import { deleteExpiredSessions } from "@/server/revelateur/session";
 import { purgeOldAttempts } from "@/server/rate-limit";
+import { runFileDeletions } from "@/server/file-cleanup";
+import { removeStoredFile } from "@/server/storage";
 
 /**
  * Scheduled jobs, run by POST /api/cron/run (every 5 minutes on the server: system cron).
@@ -112,6 +114,14 @@ const purgeAttempts: Job = {
   },
 };
 
+/** Files of erased contacts, documents and photos whose deletion failed. */
+const deleteQueuedFiles: Job = {
+  name: "deleteQueuedFiles",
+  async run(now) {
+    return runFileDeletions(db, removeStoredFile, { now });
+  },
+};
+
 /** Révélateur: unfinished passations (and their answers) are deleted 30 days after the last activity (v2.0 §4). */
 const purgeUnfinishedRevelateur: Job = {
   name: "purgeUnfinishedRevelateur",
@@ -136,7 +146,7 @@ const deliverRevelateurReports: Job = {
   },
 };
 
-export const JOBS: Job[] = [markStuckEmails, sessionReminders("24h"), sessionReminders("1h"), sendScheduledEmails, eventMails("reminder"), eventMails("thanks"), purgeOldTokens, purgeAttempts, purgeUnfinishedRevelateur, deliverRevelateurReports];
+export const JOBS: Job[] = [markStuckEmails, sessionReminders("24h"), sessionReminders("1h"), sendScheduledEmails, eventMails("reminder"), eventMails("thanks"), purgeOldTokens, purgeAttempts, deleteQueuedFiles, purgeUnfinishedRevelateur, deliverRevelateurReports];
 
 /** Runs every job in order; one failing job never stops the others. */
 export async function runJobs(now = new Date()) {

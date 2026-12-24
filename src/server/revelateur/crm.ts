@@ -175,6 +175,7 @@ export async function reportFollowUps(db: AnyDb, from?: Date) {
       linkSentAt: revelateurDeliveries.updatedAt,
       sends: revelateurDeliveries.verifySends,
       participantId: revelateurSessions.participantId,
+      callbackPhone: revelateurDeliveries.callbackPhone,
     })
     .from(revelateurDeliveries)
     .innerJoin(revelateurSessions, eq(revelateurSessions.id, revelateurDeliveries.sessionId))
