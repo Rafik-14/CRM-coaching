@@ -30,6 +30,14 @@ export async function acceptConsent(page: Page) {
   await page.getByRole("checkbox", { name: /J’accepte/ }).check();
 }
 
+/** Waits for colour fades to end: measured halfway, a text can seem too pale for the accessibility check. */
+export async function settled(page: Page) {
+  await page.evaluate(async () => {
+    const fades = document.getAnimations().filter((a) => a instanceof CSSTransition);
+    await Promise.all(fades.map((a) => a.finished.catch(() => {})));
+  });
+}
+
 /** No sideways scrolling: the page fits the screen width. */
 export async function expectNoHorizontalScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
