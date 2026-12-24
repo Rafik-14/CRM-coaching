@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared by the scripts of this folder (sourced, not run).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -24,9 +25,12 @@ ping_monitor() {
   local url; url="$(setting "$1")"
   [ -z "$url" ] || curl -fsS -m 10 --retry 3 -o /dev/null "$url$2" || say "Monitor not reached ($1)"
 }
-report_to() {
-  trap "code=\$?; if [ \$code -eq 0 ]; then ping_monitor $1 ''; else ping_monitor $1 /fail; fi; exit \$code" EXIT
+finish() {
+  local code=$?
+  if [ "$code" -eq 0 ]; then ping_monitor "$MONITOR" ""; else ping_monitor "$MONITOR" /fail; fi
+  exit "$code"
 }
+report_to() { MONITOR="$1"; trap finish EXIT; }
 
 # Deployments, backups and restores never overlap. A script started by another one inherits the lock.
 one_at_a_time() {

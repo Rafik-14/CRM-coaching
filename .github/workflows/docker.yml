@@ -39,4 +39,4 @@ jobs:
       - name: Logs when something fails
         if: failure()
         working-directory: deploy
-        run: docker compose -f compose.yml -f compose.trial.yml logs --tail 80
+        run: docker compose -f compose.yml -f compose.trial.yml logs --tail 80 || true

@@ -32,7 +32,7 @@ ok "pages answer over HTTPS"
 [ "$(status https://localhost/api/cron/run)" = 404 ] || fail "the jobs address is reachable from outside"
 [ "$(status http://localhost/)" = 308 ] || fail "HTTP is not sent on to HTTPS"
 site https://localhost/sitemap.xml | grep -q "https://localhost/" || fail "wrong address in the sitemap"
-[ -z "$(docker compose port db 5432 2>/dev/null | grep -v ':0$')" ] || fail "the database is open to the outside"
+if docker compose port db 5432 2>/dev/null | grep -qv ':0$'; then fail "the database is open to the outside"; fi
 docker compose exec -T app sh -c '[ -z "$RESTIC_PASSWORD$POSTGRES_PASSWORD" ]' || fail "the app sees secrets it does not need"
 ok "nothing private is reachable"
 
