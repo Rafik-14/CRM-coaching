@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { NAV_GROUPS, TEST_NAV_ITEM, isActive } from "./nav";
 
 /**
- * Computer screens: one « Menu » button that opens a full-width white panel with every page, in three groups
- * (option C, Dec. 2026: the bar itself only keeps the logo, Le Révélateur and the booking button).
+ * Computer screens: one « Menu » button that opens a full-width white panel with every page, in three groups.
+ * The bar keeps only the brand identity and booking action alongside this menu.
  * The links are always in the page (hidden while closed), so search engines still find them.
  * Closes on Escape, a click elsewhere, or when the focus leaves it.
  */

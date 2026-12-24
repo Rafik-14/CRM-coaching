@@ -31,6 +31,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  images: {
+    qualities: [75, 90],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   // Self-contained server bundle for the Docker image.

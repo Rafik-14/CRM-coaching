@@ -69,6 +69,11 @@ export function SiteFooter() {
           </Link>
         </Container>
       </div>
+      <div aria-hidden className="overflow-hidden">
+        <p className="mb-[-0.06em] whitespace-nowrap text-center font-heading text-[clamp(4rem,14vw,13rem)] leading-[0.8] font-semibold tracking-[-0.07em] text-white/20">
+          Soyez évident
+        </p>
+      </div>
     </footer>
   );
 }
