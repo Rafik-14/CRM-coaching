@@ -12,7 +12,7 @@ import yannick from "@/assets/site/yannick.webp";
 import alexandre from "@/assets/site/alexandre.webp";
 import { ArrowLink, BookingButton, ButtonLink, Container, DotList, Eyebrow, Section } from "@/components/site/ui";
 import hero from "@/assets/site/hero.webp";
-import heroPoster from "@/assets/site/hero-poster.png";
+import heroPoster from "@/assets/site/hero-poster.webp";
 import heroStyles from "@/components/site/home-hero.module.css";
 import methode from "@/assets/site/methode.webp";
 import apropos from "@/assets/site/apropos.webp";
@@ -290,20 +290,9 @@ export default function HomePage() {
             src={heroPoster}
             alt="Jérémy Galéa, coach et formateur"
             preload
-            quality={90}
-            sizes="(min-width: 1280px) 630px, (min-width: 993px) 43.75vw, (min-width: 801px) 434px, 326px"
+            quality={95}
+            sizes="(min-width: 1440px) 683px, (min-width: 993px) 47.5vw, 471px"
             className={heroStyles.portrait}
-            style={{
-              position: "absolute",
-              bottom: 0,
-              left: "50%",
-              width: "auto",
-              height: "88%",
-              maxWidth: "none",
-              transform: "translateX(-42.6%)",
-              objectFit: "contain",
-              objectPosition: "center bottom",
-            }}
           />
           <h1 className={`${heroStyles.headline} font-heading`}>
             Ne soyez pas seulement compétent. Soyez évident.
@@ -346,16 +335,12 @@ export default function HomePage() {
               <Image
                 src={hero}
                 alt="Jérémy Galéa, coach et formateur, créateur de la Méthode JG®"
-                quality={90}
+                quality={95}
                 placeholder="blur"
-                sizes="(min-width: 1024px) 520px, (min-width: 640px) 520px, 100vw"
-                className="h-[min(82svh,660px)] w-full object-cover object-[50%_18%] jg-settle md:aspect-[4/5] md:h-auto md:object-[50%_25%]"
+                sizes="(min-width: 768px) 520px, 100vw"
+                className="aspect-[4/5] max-h-[62svh] w-full object-cover object-[50%_12%] jg-settle md:aspect-[4/5] md:h-auto md:object-[50%_25%]"
               />
             </div>
-            <span
-              aria-hidden
-              className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,37,54,0)_32%,rgba(23,37,54,0.88)_66%,var(--jg-navy)_100%)] md:hidden"
-            />
             <svg
               aria-hidden
               className="pointer-events-none absolute -inset-3.5 hidden h-[calc(100%+28px)] w-[calc(100%+28px)] overflow-visible md:block"
@@ -363,7 +348,7 @@ export default function HomePage() {
               <rect className="jg-frame" width="100%" height="100%" rx="18" fill="none" stroke="var(--color-gold)" strokeWidth="2" pathLength="1" />
             </svg>
           </div>
-          <div className="relative z-20 col-start-1 row-start-1 self-end pb-8 md:pb-0 lg:self-end">
+          <div className="relative z-20 col-start-1 row-start-2 pt-8 pb-8 md:row-start-1 md:py-0 lg:self-end">
             <Eyebrow className="md:hidden [.jg-on-navy_&]:text-gold">Jérémy Galéa · Méthode JG®</Eyebrow>
             <h1 className="jg-h1 mt-3 md:mt-0">
               Ne soyez pas seulement compétent. <em className="jg-type text-gold">
@@ -374,7 +359,7 @@ export default function HomePage() {
               Votre valeur existe. Encore <span className="whitespace-nowrap">faut-il</span> qu’elle soit comprise, reconnue et exprimée.
             </p>
           </div>
-          <div className="relative z-20 col-start-1 row-start-2 md:mt-6 lg:self-start">
+          <div className="relative z-20 col-start-1 row-start-3 md:row-start-2 md:mt-6 lg:self-start">
             <p className="max-w-[600px] border-l-2 border-gold/80 pl-5 text-white/85">
               J’accompagne les personnes et les organisations à identifier ce qui les distingue, clarifier leur positionnement
               et exprimer pleinement leur valeur, pour qu’elle soit reconnue au moment où une décision se prend.

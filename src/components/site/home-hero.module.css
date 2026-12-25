@@ -20,18 +20,6 @@
   isolation: isolate;
 }
 
-.scene::after {
-  position: absolute;
-  z-index: 1;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 120px;
-  background: linear-gradient(180deg, transparent, var(--color-ivory));
-  content: "";
-  pointer-events: none;
-}
-
 .circle {
   position: absolute;
   z-index: 0;
@@ -41,7 +29,7 @@
   aspect-ratio: 1;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: #d9d2c5;
+  background: #cfc5b3;
 }
 
 .name {
@@ -71,8 +59,10 @@
   width: auto;
   height: 88%;
   max-width: none;
-  /* The face sits at 42.6% of the image, not in its middle: centre the face on the circle. */
-  transform: translateX(-42.6%);
+  /* The face sits at 42.9% of the image, not in its middle: centre the face on the circle. */
+  transform: translateX(-42.9%);
+  /* Lifts the white shirt off the light background. */
+  filter: drop-shadow(0 10px 26px rgb(25 37 55 / 0.2));
   transform-origin: center bottom;
   scale: 1;
   transition: scale 360ms ease;
@@ -165,14 +155,15 @@
   outline-offset: 5px;
 }
 
+@container (max-width: 960px) {
+  .portrait {
+    height: 78%;
+  }
+}
+
 @container (max-width: 800px) {
   .name {
     top: 30%;
-  }
-
-  .portrait {
-    bottom: 130px;
-    height: 66%;
   }
 
   .headline {
