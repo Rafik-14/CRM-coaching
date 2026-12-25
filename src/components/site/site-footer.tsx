@@ -70,7 +70,8 @@ export function SiteFooter() {
         </Container>
       </div>
       <div aria-hidden className="overflow-hidden">
-        <p className="mb-[-0.06em] whitespace-nowrap text-center font-heading text-[clamp(4rem,14vw,13rem)] leading-[0.8] font-semibold tracking-[-0.07em] text-white/20">
+        {/* Line height leaves room for the accent and the tail of the « y »: the words must stay readable. */}
+        <p className="pb-[0.06em] whitespace-nowrap text-center font-heading text-[min(14vw,13rem)] leading-[1.1] font-semibold tracking-[-0.045em] text-white/40">
           Soyez évident
         </p>
       </div>

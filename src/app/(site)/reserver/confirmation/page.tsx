@@ -68,7 +68,7 @@ async function Confirmation({ searchParams }: { searchParams: PageProps<"/reserv
   return (
     <div>
       <CircleCheck aria-hidden className="size-10 text-[var(--jg-teal)]" strokeWidth={1.5} />
-      <h1 className="jg-h1 mt-6">{cancelled ? "Cet échange a été annulé." : `Merci ${session.contact.firstName}, c’est réservé.`}</h1>
+      <h1 className="jg-h1 mt-5">{cancelled ? "Cet échange a été annulé." : `Merci ${session.contact.firstName}, c’est réservé.`}</h1>
       <GoldLine className="mt-6" />
       <dl className="mt-8 grid gap-4 rounded-[12px] border border-[var(--jg-light-gray)] bg-ivory p-7 md:grid-cols-3 md:p-9">
         <div>

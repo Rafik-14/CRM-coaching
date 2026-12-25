@@ -90,8 +90,11 @@ export function UpcomingEventCard({ e }: { e: UpcomingCardEvent }) {
           </li>
           <li className="flex items-start gap-2">
             <Users aria-hidden className="mt-0.5 size-4 shrink-0 text-gold" />
-            <span className={cn(full && "font-semibold text-navy")}>{label}</span>
-            {e.priceText && <span className="text-navy">· {e.priceText}</span>}
+            {/* One block, so a long price wraps under the seats instead of squeezing both into columns. */}
+            <span>
+              <span className={cn(full && "font-semibold text-navy")}>{label}</span>{" "}
+              {e.priceText && <span className="text-navy">· {e.priceText}</span>}
+            </span>
           </li>
         </ul>
         <span className="mt-auto inline-flex items-center gap-2 pt-6 font-heading text-[15px] font-semibold text-navy underline decoration-gold decoration-2 underline-offset-[6px]">

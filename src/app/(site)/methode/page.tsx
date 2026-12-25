@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 import { SectionHeading } from "@/components/site/blocks";
 import { SchemaValeur } from "@/components/site/schema-valeur";
-import { BookingButton, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
+import { BookingButton, Container, Eyebrow, Section } from "@/components/site/ui";
 import { cn } from "@/lib/utils";
 import photoJeremy from "@/assets/site/methode-jeremy.webp";
 import iconeClarifier from "@/assets/site/etape-clarifier-icone.webp";
@@ -72,9 +72,8 @@ export default function MethodePage() {
               className="mx-auto w-full max-w-[420px] rounded-[12px] object-cover lg:order-last"
             />
             <div>
-              <Eyebrow>La Méthode JG®</Eyebrow>
-              <GoldLine className="mt-4" />
-              <h1 className="jg-h1 mt-6 max-w-[980px]">Vous avez déjà de la valeur. Apprenez à la rendre évidente.</h1>
+              <Eyebrow rule>La Méthode JG®</Eyebrow>
+              <h1 className="jg-h1 mt-5 max-w-[980px]">Vous avez déjà de la valeur. Apprenez à la rendre évidente.</h1>
             </div>
           </div>
           <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:gap-20">
@@ -104,7 +103,7 @@ export default function MethodePage() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
             <SectionHeading title="Votre parcours a plus de cohérence que vous ne le pensez." />
-            <div className="jg-prose max-w-[640px] lg:pt-14">
+            <div className="jg-prose max-w-[640px] lg:pt-2">
               <p>
                 Vos expériences, vos choix et même vos détours ont façonné une manière de penser, d’agir et de contribuer qui
                 vous est propre.
@@ -137,7 +136,7 @@ export default function MethodePage() {
           </SectionHeading>
           <ol className="mt-12 grid gap-6 md:mt-16 lg:grid-cols-3">
             {MODEL.map((step, i) => (
-              <li key={step.title} className="flex gap-5 rounded-[12px] bg-white p-6 md:p-7">
+              <li key={step.title} className="flex flex-col gap-6 rounded-[12px] bg-white p-7 md:p-8">
                 <span aria-hidden className={cn("size-20 shrink-0 overflow-hidden rounded-full border-[3px] bg-white", step.ring)}>
                   <Image src={step.image} alt="" sizes="80px" className="size-full object-cover" />
                 </span>
@@ -169,7 +168,7 @@ export default function MethodePage() {
           </SectionHeading>
           <ol
             data-reveal-children
-            className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] lg:items-stretch lg:gap-5"
+            className="mt-12 grid gap-x-8 gap-y-8 md:mt-16 md:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.5fr)] lg:items-stretch lg:gap-x-6"
           >
             {EVOLUTIONS.map((t, i) => {
               const result = i === EVOLUTIONS.length - 1;
@@ -177,10 +176,10 @@ export default function MethodePage() {
                 <li
                   key={t.title}
                   className={cn(
-                    "flex flex-col rounded-[12px] border p-6",
+                    "flex flex-col",
                     result
-                      ? "jg-on-navy border-gold bg-navy text-white shadow-[0_0_0_6px_rgba(212,168,102,0.2)] md:col-span-2 lg:col-span-1 lg:p-8"
-                      : "border-[var(--jg-light-gray)] bg-white",
+                      ? "jg-on-navy rounded-[12px] bg-navy p-7 text-white md:col-span-2 lg:col-span-1 lg:p-8"
+                      : "border-t border-navy/20 pt-6 lg:pb-8",
                   )}
                 >
                   <span
@@ -208,8 +207,7 @@ export default function MethodePage() {
       {/* Conclusion: navy, the three verbs, gold button. */}
       <Section tone="navy">
         <Container>
-          <GoldLine />
-          <div className="jg-glow mt-6">
+          <div>
             <h2 className="jg-h2 max-w-[820px]">Et si vous n’aviez pas besoin de devenir quelqu’un d’autre ?</h2>
             <div className="mt-5 grid max-w-[760px] gap-4 font-heading text-[1.125rem] leading-snug font-medium text-white/85 md:text-[1.25rem]">
               <p>

@@ -2,9 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Check } from "lucide-react";
-import { BeforeAfter, FinalCta, SectionHeading, Statement } from "@/components/site/blocks";
+import { BeforeAfter, FinalCta, NumberedRows, SectionHeading, Statement } from "@/components/site/blocks";
 import { OfferPrice } from "@/components/site/offers";
-import { BookingButton, Container, DotList, Eyebrow, GoldLine, Section } from "@/components/site/ui";
+import { BookingButton, Container, DotList, Eyebrow, Section } from "@/components/site/ui";
 import branding from "@/assets/site/branding.webp";
 
 export const metadata: Metadata = {
@@ -58,9 +58,8 @@ export default function ParcoursSignaturePage() {
       <Section className="pt-10 md:pt-16 lg:pt-20">
         <Container className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
           <div>
-            <Eyebrow>Accompagnements · Parcours Signature JG®</Eyebrow>
-            <GoldLine className="mt-4" />
-            <h1 className="jg-h1 mt-6">Votre valeur mérite plus qu’un moment de préparation.</h1>
+            <Eyebrow rule>Accompagnements · Parcours Signature JG®</Eyebrow>
+            <h1 className="jg-h1 mt-5">Votre valeur mérite plus qu’un moment de préparation.</h1>
             <p className="mt-6 font-heading text-[1.25rem] leading-snug font-medium text-navy md:text-[1.375rem]">
               Elle mérite d’être comprise, structurée et pleinement incarnée.
             </p>
@@ -94,7 +93,7 @@ export default function ParcoursSignaturePage() {
             <p>Vous sentez qu’une évolution devient nécessaire.</p>
             <p>Peut-être parce que :</p>
           </SectionHeading>
-          <div className="lg:pt-14">
+          <div className="lg:pt-2">
             <ul className="grid gap-3">
               {SIGNS.map((sign) => (
                 <li key={sign} className="flex gap-3">
@@ -117,31 +116,20 @@ export default function ParcoursSignaturePage() {
       <Section>
         <Container>
           <SectionHeading title="Un parcours pour comprendre, révéler et incarner" />
-          <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
-            {AXES.map((axis, i) => (
-              <li key={axis.title} className="border-t-2 border-navy pt-5">
-                <p className="font-heading text-[15px] font-semibold text-navy tabular-nums">
-                  {String(i + 1).padStart(2, "0")}
-                </p>
-                <h3 className="jg-h4 mt-2 tracking-[0.04em] uppercase">{axis.title}</h3>
-                <p className="mt-3">{axis.text}</p>
-              </li>
-            ))}
-          </ol>
+          <NumberedRows items={AXES} titleClassName="tracking-[0.04em] uppercase" className="mt-12" />
         </Container>
       </Section>
 
       <Section tone="navy">
         <Container className="grid gap-10 lg:grid-cols-2 lg:gap-20">
           <div>
-            <GoldLine />
-            <h2 className="jg-h2 mt-6">6 séances pour construire durablement</h2>
+            <h2 className="jg-h2">6 séances pour construire durablement</h2>
             <p className="mt-6 text-white/85">
               Un accompagnement individuel structuré autour de la Méthode JG®, pour passer de la compréhension de soi à une
               expression plus juste et plus cohérente de sa valeur.
             </p>
           </div>
-          <div className="lg:pt-14">
+          <div className="lg:pt-2">
             <p className="font-heading text-[13px] font-semibold tracking-[0.16em] uppercase">Vous bénéficiez de :</p>
             <ul className="mt-4 grid gap-4">
               {BENEFITS.map((b) => (

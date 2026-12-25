@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ClientBookingWidget } from "@/components/site/client-booking-widget";
-import { ButtonLink, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
+import { ButtonLink, Container, Eyebrow, Section } from "@/components/site/ui";
 import { getAvailability, getBookingSettings } from "@/server/booking";
 import { resolveClientBooking } from "@/server/client-booking";
 
@@ -49,9 +49,8 @@ async function ClientBooking({ params }: { params: PageProps<"/reserver/seance/[
 
   return (
     <div>
-      <Eyebrow>Séance individuelle</Eyebrow>
-      <GoldLine className="mt-4" />
-      <h1 className="jg-h1 mt-6">Bonjour {booking.contact.firstName},</h1>
+      <Eyebrow rule>Séance individuelle</Eyebrow>
+      <h1 className="jg-h1 mt-5">Bonjour {booking.contact.firstName},</h1>
       <p className="mt-4 font-heading text-[1.25rem] leading-snug font-medium text-navy">
         Choisissez le créneau de votre prochaine séance.
       </p>

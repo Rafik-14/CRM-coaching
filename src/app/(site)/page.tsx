@@ -31,31 +31,27 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** « Votre situation »: one brand colour and one of Jérémy's logos per card. */
+/** « Votre situation »: one of Jérémy's logos per situation. */
 const SITUATIONS = [
   {
     title: "Vous cherchez votre direction",
     text: "Mieux vous connaître, donner du sens à votre parcours et identifier ce qui vous distingue pour construire une trajectoire qui vous ressemble.",
     logo: logoDirection,
-    color: "var(--jg-navy)",
   },
   {
     title: "Vous souhaitez faire reconnaître votre valeur",
     text: "Mieux valoriser votre expérience, affirmer votre singularité et savoir présenter ce que vous apportez, notamment dans les moments de recrutement ou d’évolution.",
     logo: logoValeur,
-    color: "var(--jg-gold-ink)",
   },
   {
     title: "Vous voulez affirmer votre positionnement",
     text: "Clarifier votre identité professionnelle, votre proposition de valeur et votre différence pour être mieux compris et identifié.",
     logo: logoPositionnement,
-    color: "var(--jg-teal)",
   },
   {
     title: "Vous devez faire la différence dans un moment décisif",
     text: "Entretien, prise de poste, négociation, prise de parole ou décision stratégique : préparer ces moments pour exprimer votre valeur avec justesse et impact.",
     logo: logoMoment,
-    color: "var(--jg-offer-bilan)",
   },
 ] as const;
 
@@ -179,8 +175,8 @@ function OfferCopy({ offer, dark = false }: { offer: (typeof OFFERS)[number]; da
         <p key={p}>{p}</p>
       ))}
       {offer.goal && (
-        <p className={cn("border-l-2 border-gold pl-4 font-semibold", dark ? "text-white" : "text-navy")}>
-          <strong>L’objectif</strong>
+        <p className={cn("border-t pt-4 font-semibold", dark ? "border-white/20 text-white" : "border-navy/15 text-navy")}>
+          <strong className={dark ? "text-gold!" : "text-[var(--offer)]!"}>L’objectif</strong>
           <br />
           {offer.goal}
         </p>
@@ -401,7 +397,7 @@ export default function HomePage() {
       {/* 2 — Votre situation */}
       <Section tone="ivory">
         <Container>
-          <div className="grid items-center gap-9 lg:grid-cols-[minmax(0,0.9fr)_minmax(220px,0.72fr)_minmax(0,1.12fr)] lg:gap-10">
+          <div className="grid items-center gap-9 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-x-20 lg:gap-y-16">
             <div>
               <SectionHeading eyebrow="Votre situation" title="Vous avez de la valeur. Mais est-elle réellement perçue ?">
                 <p>Vous avez des ressources, de l’expérience, des idées et du potentiel.</p>
@@ -419,33 +415,29 @@ export default function HomePage() {
               src={methode}
               alt="Jérémy Galéa au travail sur un accompagnement"
               placeholder="blur"
-              sizes="(min-width: 1024px) 300px, (min-width: 768px) 520px, 100vw"
-              className="aspect-[2/3] w-full rounded-[12px] object-cover"
+              sizes="(min-width: 1024px) 460px, 100vw"
+              className="aspect-[4/5] w-full rounded-[12px] object-cover object-[50%_30%] md:max-lg:aspect-[16/10]"
             />
-            <ol className="grid gap-2">
+            <ol className="grid gap-x-12 md:grid-cols-2 lg:col-span-2 lg:gap-x-20">
               {SITUATIONS.map((s, i) => (
                 <li
                   key={s.title}
-                  style={{ "--card": s.color } as React.CSSProperties}
-                  className={cn(
-                    "group grid grid-cols-[36px_1fr] gap-3 rounded-[12px] border-l-[3px] border-transparent p-4 hover:border-[var(--card)] hover:bg-white",
-                    CARD_HOVER,
-                  )}
+                  className="grid grid-cols-[48px_1fr] gap-4 border-t border-navy/15 py-7 md:gap-5 md:py-8"
                 >
-                  <Image src={s.logo} alt="" sizes="36px" className="size-9 shrink-0 transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none" />
+                  <Image src={s.logo} alt="" sizes="48px" className="size-12 shrink-0" />
                   <div>
-                    <h3 className="font-heading text-[15px] leading-snug font-semibold text-navy">
+                    <h3 className="font-heading text-[1.0625rem] leading-snug font-semibold text-navy md:text-[1.1875rem]">
                       <span className="mr-1 text-[var(--jg-gold-ink)] tabular-nums">{String(i + 1).padStart(2, "0")}</span>
                       — {s.title}
                     </h3>
-                    <p className="mt-2 text-[14px] leading-relaxed">{s.text}</p>
+                    <p className="mt-2 max-w-[58ch] text-[1rem] leading-relaxed">{s.text}</p>
                   </div>
                 </li>
               ))}
             </ol>
           </div>
           <div className={cn("jg-on-navy mt-12 rounded-[12px] bg-navy p-6 text-white md:p-10", CARD_HOVER)}>
-            <div className="grid gap-5 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
+            <div className="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-8">
               <div>
                 <h3 className="font-heading text-[1.25rem] leading-snug font-semibold text-white md:text-[1.5rem]">
                   Et si votre organisation avait, elle aussi, besoin de révéler sa valeur ?
@@ -476,7 +468,7 @@ export default function HomePage() {
         <Container>
           <div className="grid gap-8 lg:grid-cols-[1fr_1fr] lg:gap-16">
             <SectionHeading eyebrow="La Méthode JG®" title="Un parcours en 3 étapes pour rendre votre valeur évidente." />
-            <div className="jg-prose lg:pt-12">
+            <div className="jg-prose lg:pt-10">
               <p>
                 Une démarche structurée pour mieux comprendre ce qui vous distingue, savoir l’exprimer et le faire
                 reconnaître.
@@ -565,7 +557,7 @@ export default function HomePage() {
                 <strong>Trois besoins, trois profondeurs d’accompagnement, une même méthode.</strong>
               </p>
             </SectionHeading>
-            <div className="jg-prose lg:pt-12">
+            <div className="jg-prose lg:pt-10">
               <p>
                 Que vous ayez besoin de préparer une échéance importante, de mieux comprendre ce qui vous distingue ou de
                 construire une identité professionnelle pleinement assumée, je vous propose trois formats d’accompagnement
@@ -578,20 +570,20 @@ export default function HomePage() {
             </div>
           </div>
           {/* Phones: fold-out list, the first one open. Each formula keeps its colour (number, line, subtitle). */}
-          <div className="mt-8 border-t border-[var(--jg-light-gray)] md:hidden">
+          <div className="mt-8 border-t border-navy/15 md:hidden">
             {OFFERS.map((offer, i) => (
               <details
                 key={offer.name}
                 open={i === 0}
                 style={{ "--offer": offerColor(offer.slug) } as React.CSSProperties}
-                className="group border-b border-l-4 border-[var(--jg-light-gray)] border-l-[var(--offer)] pl-3"
+                className="group border-b border-navy/15"
               >
                 <summary className="flex cursor-pointer list-none items-start gap-3 py-4 [&::-webkit-details-marker]:hidden">
                   <span className="flex-1">
                     <span className="mb-1 block font-heading text-[14px] font-medium text-[var(--offer)]">
                       {String(i + 1).padStart(2, "0")} · {offer.need}
                     </span>
-                    <span className="block font-heading text-[15px] font-semibold tracking-[0.04em] text-[var(--offer)] uppercase">{offer.name}</span>
+                    <span className="block font-heading text-[1.0625rem] font-semibold tracking-[0.04em] text-[var(--offer)] uppercase">{offer.name}</span>
                     <span className="mt-0.5 block font-heading text-[15px] leading-snug font-medium text-[var(--offer)] italic">{offer.tagline}</span>
                   </span>
                   <Plus aria-hidden className="mt-0.5 size-5 shrink-0 text-navy transition-transform duration-200 group-open:rotate-45" />
@@ -616,17 +608,17 @@ export default function HomePage() {
                 >
                   <Card
                     className={cn(
-                      "border-transparent p-5 hover:border-[var(--offer)] md:p-7",
+                      "border-transparent p-6 hover:border-[var(--offer)] md:p-9",
                       CARD_HOVER,
-                      dark ? "bg-navy text-white" : i === 1 ? "bg-[color-mix(in_oklab,var(--jg-light-gray)_45%,white)]" : "bg-ivory",
+                      dark ? "jg-on-navy bg-navy text-white" : i === 1 ? "bg-[color-mix(in_oklab,var(--jg-light-gray)_45%,white)]" : "bg-ivory",
                     )}
                   >
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,0.9fr)] lg:divide-x lg:divide-[var(--jg-light-gray)]">
-                      <div className="flex flex-col items-start lg:pr-6">
+                    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,0.9fr)] lg:gap-10">
+                      <div className="flex flex-col items-start">
                         <p className={cn("font-heading text-[13px] font-semibold tracking-[0.12em] uppercase", dark ? "text-gold" : "text-[var(--offer)]")}>
                           {String(i + 1).padStart(2, "0")} · {offer.need}
                         </p>
-                        <h3 className={cn("jg-h4 mt-3 font-heading font-semibold", dark ? "text-white" : "text-navy")}>{offer.name}</h3>
+                        <h3 className={cn("jg-h3 mt-3 font-heading font-semibold", dark ? "text-white" : "text-navy")}>{offer.name}</h3>
                         <p className={cn("mt-2 font-heading text-[15px] leading-snug font-medium italic", dark ? "text-white/85" : "text-[var(--offer)]")}>
                           {offer.tagline}
                         </p>
@@ -639,10 +631,10 @@ export default function HomePage() {
                           {offer.link}
                         </ArrowLink>
                       </div>
-                      <div className="lg:px-6">
+                      <div>
                         <OfferCopy offer={offer} dark={dark} />
                       </div>
-                      <div className="lg:pl-6">
+                      <div>
                         <OfferIncludes offer={offer} dark={dark} />
                       </div>
                     </div>
@@ -675,8 +667,7 @@ export default function HomePage() {
         <Container>
           <div className="mx-auto max-w-[900px] text-center">
             <Eyebrow>Transformations</Eyebrow>
-            <span aria-hidden className="mx-auto mt-4 block h-0.5 w-12 bg-gold" />
-            <h2 className="jg-h2 mt-6">Quand on comprend mieux son parcours, on ne se présente plus de la même manière.</h2>
+            <h2 className="jg-h2 mt-5">Quand on comprend mieux son parcours, on ne se présente plus de la même manière.</h2>
             <p className="mt-6">
               Révéler ce qui faisait déjà leur valeur a transformé leur manière de se positionner, de décider et d’agir.
             </p>
@@ -703,7 +694,7 @@ export default function HomePage() {
                     <span className="font-heading text-[13px] font-semibold tracking-[0.16em] text-[var(--jg-gold-ink)] uppercase">
                       Son point de départ
                     </span>
-                    <span className="mt-4 block font-heading text-[1.25rem] leading-snug italic text-navy md:text-[1.5rem]">
+                    <span className="mt-4 block font-heading text-[1.25rem] leading-snug italic text-navy text-balance md:text-[1.75rem]">
                       « {c.teaser} »
                     </span>
                     <span className="mt-6 block border-t border-[var(--jg-light-gray)] pt-5">
@@ -785,16 +776,17 @@ export default function HomePage() {
       {/* 9 — Punchline 03 and call to action */}
       <Section tone="navy">
         <Container>
-          <div className="max-w-[780px]">
-            <Eyebrow className="[.jg-on-navy_&]:text-gold">Méthode JG® · Jérémy Galéa</Eyebrow>
-            <span aria-hidden className="mt-4 block h-0.5 w-12 bg-gold" />
-            <h2 className="jg-h2 mt-6 max-w-[760px]">
+          <div className="max-w-[900px]">
+            <Eyebrow rule className="[.jg-on-navy_&]:text-gold">
+              Méthode JG® · Jérémy Galéa
+            </Eyebrow>
+            <h2 className="jg-h2 mt-5">
               Je vous aide à rendre votre valeur évidente au moment où une décision se prend.
             </h2>
             <p className="mt-5 font-heading text-[1.125rem] leading-snug font-semibold text-white/85 md:text-[1.25rem]">
               Et si c’était le moment de révéler ce qui vous distingue ?
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
               <BookingButton
                 source="accueil-final"
                 label="Échanger sur votre situation"

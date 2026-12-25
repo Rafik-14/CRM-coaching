@@ -255,50 +255,25 @@
   .jg-site p {
     text-wrap: pretty;
   }
+  /* Clear steps between title levels: sizes follow the screen width instead of jumping. */
   .jg-h1 {
-    font-size: 2rem;
-    line-height: 1.1;
-    letter-spacing: -0.5px;
+    font-size: clamp(2.125rem, 1.42rem + 3vw, 3.875rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
   }
   .jg-h2 {
-    font-size: 1.5625rem;
-    line-height: 1.2;
+    font-size: clamp(1.75rem, 1.36rem + 1.65vw, 2.75rem);
+    line-height: 1.13;
+    letter-spacing: -0.018em;
   }
   .jg-h3 {
-    font-size: 1.3125rem;
+    font-size: clamp(1.3125rem, 1.2rem + 0.5vw, 1.625rem);
     line-height: 1.22;
+    letter-spacing: -0.01em;
   }
   .jg-h4 {
-    font-size: 1.1875rem;
+    font-size: clamp(1.1875rem, 1.16rem + 0.12vw, 1.25rem);
     line-height: 1.25;
-  }
-  @media (min-width: 768px) {
-    .jg-h1 {
-      font-size: 2.875rem;
-      line-height: 1.08;
-    }
-    .jg-h2 {
-      font-size: 2.125rem;
-      line-height: 1.15;
-    }
-    .jg-h3 {
-      font-size: 1.4375rem;
-      line-height: 1.2;
-    }
-  }
-  @media (min-width: 1024px) {
-    .jg-h1 {
-      font-size: 3.5rem;
-    }
-    .jg-h2 {
-      font-size: 2.5rem;
-    }
-    .jg-h3 {
-      font-size: 1.625rem;
-    }
-    .jg-h4 {
-      font-size: 1.25rem;
-    }
   }
   .jg-small {
     font-size: 0.9375rem;
@@ -306,6 +281,15 @@
   }
   .jg-prose > * + * {
     margin-top: 1em;
+  }
+  .jg-prose > p {
+    max-width: 68ch;
+  }
+  .jg-site ::selection {
+    background: rgb(212 168 102 / 0.4);
+  }
+  .jg-site :is(input, textarea) {
+    caret-color: var(--jg-gold-ink);
   }
   /* Thin line in the site's gold between two sections, so each part of a page stands apart (Jérémy, V4). */
   .jg-site main > section + section {

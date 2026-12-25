@@ -4,7 +4,7 @@ import Image from "next/image";
 import { CalendarDays, Compass, MessageCircle, Target } from "lucide-react";
 import { SectionHeading } from "@/components/site/blocks";
 import { OfferList, OfferListSkeleton } from "@/components/site/offers";
-import { BookingButton, Container, GoldLine, Section } from "@/components/site/ui";
+import { BookingButton, Container, Section } from "@/components/site/ui";
 import fin from "@/assets/site/accompagnements-fin.webp";
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ const REASSURANCES = [
 export default function AccompagnementsPage() {
   return (
     <>
-      <Section className="pt-10 md:pt-16 lg:pt-20">
+      <Section className="pt-10 pb-10 md:pt-16 md:pb-14 lg:pt-20 lg:pb-16">
         <Container>
           <SectionHeading as="h1" eyebrow="JG® · Accompagnements" title="Votre prochaine étape commence ici.">
             <p>
@@ -50,8 +50,7 @@ export default function AccompagnementsPage() {
       <Section className="overflow-hidden">
         <Container className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div>
-            <GoldLine />
-            <h2 className="jg-h2 mt-6 max-w-[620px]">Vous ne savez pas quel accompagnement choisir ?</h2>
+            <h2 className="jg-h2 max-w-[620px]">Vous ne savez pas quel accompagnement choisir ?</h2>
             <div className="jg-prose mt-6 max-w-[600px]">
               <p>Vous n’avez pas besoin de le savoir avant de commencer.</p>
               <p>

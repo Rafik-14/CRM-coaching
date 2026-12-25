@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { eq } from "drizzle-orm";
 import { QuestionnaireForm } from "@/components/site/questionnaire-form";
-import { ButtonLink, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
+import { ButtonLink, Container, Eyebrow, Section } from "@/components/site/ui";
 import { db } from "@/server/db";
 import { contacts } from "@/server/db/schema";
 import { getQuestionnaire } from "@/server/questionnaire";
@@ -60,9 +60,8 @@ async function Questionnaire({ params }: { params: PageProps<"/questionnaire/[to
   ]);
   return (
     <div>
-      <Eyebrow>Questionnaire de départ</Eyebrow>
-      <GoldLine className="mt-4" />
-      <h1 className="jg-h1 mt-6">Bonjour {contact?.firstName},</h1>
+      <Eyebrow rule>Questionnaire de départ</Eyebrow>
+      <h1 className="jg-h1 mt-5">Bonjour {contact?.firstName},</h1>
       {intro && <p className="mt-4 max-w-[680px] font-heading text-[1.125rem] leading-snug font-medium text-navy">{intro}</p>}
       <div className="mt-10 rounded-[12px] border border-[var(--jg-light-gray)] bg-ivory p-6 md:p-10">
         <QuestionnaireForm token={token} questions={questions} />

@@ -1,8 +1,8 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { BookingButton, Container, Eyebrow, GoldLine, Section } from "./ui";
+import { BookingButton, Container, Eyebrow, Section } from "./ui";
 
-/** Eyebrow + gold line + H2 (+ optional intro). */
+/** Eyebrow (with its gold line) + H2 (+ optional intro, kept to a comfortable reading width). */
 export function SectionHeading({
   eyebrow,
   title,
@@ -20,15 +20,14 @@ export function SectionHeading({
   className?: string;
 }) {
   return (
-    <div className={cn("max-w-[760px]", className)}>
+    <div className={cn(Tag === "h1" ? "max-w-[940px]" : "max-w-[820px]", className)}>
       {(eyebrow || num) && (
         <div className="flex items-baseline gap-3">
           {num && <SectionNumber n={num} />}
-          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+          {eyebrow && <Eyebrow rule>{eyebrow}</Eyebrow>}
         </div>
       )}
-      <GoldLine className={cn(eyebrow && "mt-4", num && "max-md:hidden")} />
-      <Tag className={cn(Tag === "h1" ? "jg-h1" : "jg-h2", num ? "mt-3 md:mt-6" : "mt-6")}>{title}</Tag>
+      <Tag className={cn(Tag === "h1" ? "jg-h1" : "jg-h2", (eyebrow || num) && "mt-5")}>{title}</Tag>
       {children && <div className="jg-prose mt-6">{children}</div>}
     </div>
   );
@@ -43,12 +42,12 @@ export function SectionNumber({ n }: { n: number }) {
   );
 }
 
-/** A key sentence set apart (gold rule on the left). */
+/** A key sentence set apart, by its size and weight alone. */
 export function Statement({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        "border-l-2 border-gold pl-5 font-heading text-[1.25rem] leading-snug font-semibold text-navy md:pl-6 md:text-[1.625rem] [.jg-on-navy_&]:text-white",
+        "font-heading text-[1.375rem] leading-[1.25] font-semibold tracking-[-0.01em] text-balance text-navy md:text-[1.875rem] [.jg-on-navy_&]:text-white",
         className,
       )}
     >
@@ -119,13 +118,13 @@ export function BeforeAfter({ pairs, className }: { pairs: readonly { before: st
             <figcaption className="font-heading text-[13px] font-semibold tracking-[0.16em] uppercase">Avant</figcaption>
             <blockquote className="mt-3 text-[1.0625rem] italic">« {pair.before} »</blockquote>
           </figure>
-          <figure className="bg-white p-7 md:p-9">
-            <figcaption className="flex items-center gap-3 font-heading text-[13px] font-semibold tracking-[0.16em] text-navy uppercase">
+          <figure className="jg-on-navy bg-navy p-7 text-white md:p-9">
+            <figcaption className="flex items-center gap-3 font-heading text-[13px] font-semibold tracking-[0.16em] text-white uppercase">
               <span aria-hidden className="h-0.5 w-6 bg-gold" />
               Après
             </figcaption>
-            <blockquote className="mt-3 font-heading text-[1.125rem] leading-snug font-semibold text-navy">
-              « {pair.after} »
+            <blockquote className="mt-3 font-heading text-[1.125rem] leading-snug font-semibold text-white md:text-[1.25rem]">
+              « {pair.after} »
             </blockquote>
           </figure>
         </div>
@@ -134,7 +133,37 @@ export function BeforeAfter({ pairs, className }: { pairs: readonly { before: st
   );
 }
 
-/** Closing navy band with the main call to action (last section of every page). */
+/** Numbered topics as wide rows (number, title, text): easy to scan, and each text keeps a readable width. */
+export function NumberedRows({
+  items,
+  as: Tag = "h3",
+  numberClassName = "text-[var(--jg-gold-ink)]",
+  titleClassName,
+  className,
+}: {
+  items: readonly { title: string; text: string }[];
+  as?: "h2" | "h3";
+  numberClassName?: string;
+  titleClassName?: string;
+  className?: string;
+}) {
+  return (
+    <ol data-reveal-children className={cn("border-b border-navy/15", className)}>
+      {items.map((item, i) => (
+        <li
+          key={item.title}
+          className="grid grid-cols-[2.5rem_1fr] gap-x-3 gap-y-2 border-t border-navy/15 py-6 md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,1.35fr)] md:items-baseline md:gap-x-6 md:py-8"
+        >
+          <p className={cn("font-heading text-[1.0625rem] font-semibold tabular-nums", numberClassName)}>{String(i + 1).padStart(2, "0")}</p>
+          <Tag className={cn("jg-h3 font-heading font-semibold text-navy", titleClassName)}>{item.title}</Tag>
+          <p className="col-start-2 max-w-[60ch] md:col-start-3">{item.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Closing navy band (last section of every page): the question on the left, the answer and the action on the right. */
 export function FinalCta({
   title,
   children,
@@ -142,8 +171,6 @@ export function FinalCta({
   profil,
   label,
   note,
-  glow,
-  closing,
 }: {
   title: React.ReactNode;
   children?: React.ReactNode;
@@ -152,26 +179,20 @@ export function FinalCta({
   label?: string;
   /** Small line under the button (« 20 minutes pour parler de votre situation… »). */
   note?: string;
-  /** « Surbrillance » behind the title and subtitle (pages where Jérémy asked for it). */
-  glow?: boolean;
-  /** Extra block between the subtitle and the button. */
-  closing?: React.ReactNode;
 }) {
   return (
     <Section tone="navy">
-      <Container>
-        <GoldLine />
-        <div className={cn("mt-6", glow && "jg-glow")}>
-          <h2 className="jg-h2 max-w-[820px]">{title}</h2>
+      <Container className={cn("grid gap-8", children && "lg:grid-cols-[1.15fr_0.85fr] lg:gap-20")}>
+        <h2 className="jg-h2 max-w-[820px]">{title}</h2>
+        <div className={cn(children && "lg:pt-2")}>
           {children && (
-            <div className="mt-5 max-w-[720px] font-heading text-[1.25rem] leading-snug font-medium text-white/85 md:text-[1.375rem]">
+            <div className="mb-9 max-w-[56ch] font-heading text-[1.125rem] leading-normal font-medium text-white/85 md:text-[1.25rem]">
               {children}
             </div>
           )}
+          <BookingButton source={source} profil={profil} label={label} variant="accent" />
+          {note && <p className="jg-small mt-4 max-w-[52ch] text-white/80">{note}</p>}
         </div>
-        {closing}
-        <BookingButton source={source} profil={profil} label={label} variant="accent" className="mt-10" />
-        {note && <p className="jg-small mt-3 max-w-[560px] text-white/80">{note}</p>}
       </Container>
     </Section>
   );

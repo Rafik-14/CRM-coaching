@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { SectionHeading, Statement } from "@/components/site/blocks";
-import { BookingButton, ButtonLink, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
+import { BookingButton, ButtonLink, Container, Eyebrow, Section } from "@/components/site/ui";
 import apropos from "@/assets/site/apropos.webp";
 import branding from "@/assets/site/branding.webp";
 import futsal from "@/assets/site/apropos-futsal.webp";
@@ -34,9 +34,8 @@ export default function AProposPage() {
       <Section className="pt-10 md:pt-16 lg:pt-20">
         <Container className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
           <div>
-            <Eyebrow>À propos · Créateur de la Méthode JG®</Eyebrow>
-            <GoldLine className="mt-4" />
-            <h1 className="jg-h1 mt-6">Jérémy Galéa</h1>
+            <Eyebrow rule>À propos · Créateur de la Méthode JG®</Eyebrow>
+            <h1 className="jg-h1 mt-5">Jérémy Galéa</h1>
             <div className="mt-8 font-heading text-[1.375rem] leading-snug font-semibold text-navy md:text-[1.625rem]">
               <p>Je ne cherche pas à vous faire devenir quelqu’un d’autre.</p>
               <p className="mt-1">Je cherche à comprendre ce qui est déjà là.</p>
@@ -85,7 +84,7 @@ export default function AProposPage() {
               />
             </div>
           </div>
-          <div className="lg:pt-14">
+          <div className="lg:pt-10">
             <div className="jg-prose max-w-[640px]">
               <p>
                 <strong>Je cherche les liens. Les constantes. Les corrélations.</strong>
@@ -117,7 +116,7 @@ export default function AProposPage() {
               recruteur, un client ou un décideur, n’arrivaient plus à faire entendre tout ce qu’ils avaient à offrir.
             </p>
           </SectionHeading>
-          <div className="lg:pt-14">
+          <div className="lg:pt-10">
             <p>Et surtout, j’ai vu dans leurs regards quelque chose qui m’a profondément marqué.</p>
             <div className="mt-6">
               <LineStack lines={["La déception.", "L’incompréhension.", "Parfois même une forme d’impuissance."]} />
@@ -145,8 +144,7 @@ export default function AProposPage() {
       <Section tone="navy">
         <Container className="grid gap-10 lg:grid-cols-2 lg:gap-20">
           <div>
-            <Eyebrow>Une capacité construite sur le terrain</Eyebrow>
-            <GoldLine className="mt-4" />
+            <Eyebrow rule>Une capacité construite sur le terrain</Eyebrow>
             <h2 className="jg-h2 mt-6">Deux univers différents, mais une même conviction.</h2>
             <Image
               src={futsal}
@@ -156,7 +154,7 @@ export default function AProposPage() {
               className="mt-8 h-auto w-full rounded-[12px]"
             />
           </div>
-          <div className="lg:pt-14">
+          <div className="lg:pt-10">
             <div className="jg-prose text-white/85">
               <p>Je suis formateur pour adultes et coach depuis plus de 10 ans.</p>
               <p>J’ai également été coach de futsal à Paris, auprès de plusieurs équipes.</p>
@@ -187,7 +185,7 @@ export default function AProposPage() {
               évoluer, retrouver confiance ou prendre une nouvelle place.
             </p>
           </SectionHeading>
-          <div className="lg:pt-14">
+          <div className="lg:pt-2">
             <LineStack
               lines={[
                 "Des profils très différents.",
@@ -209,7 +207,7 @@ export default function AProposPage() {
             <p>Je ne cherche pas seulement à vous aider à mieux parler de vous.</p>
             <p>Je cherche à provoquer un changement plus profond :</p>
           </SectionHeading>
-          <div className="lg:pt-14">
+          <div className="lg:pt-2">
             <LineStack
               lines={[
                 "mieux comprendre votre parcours,",
@@ -241,8 +239,7 @@ export default function AProposPage() {
             className="order-last aspect-[4/5] w-full max-w-[460px] rounded-[12px] object-cover lg:order-first"
           />
           <div>
-            <Eyebrow>Ma conviction</Eyebrow>
-            <GoldLine className="mt-4" />
+            <Eyebrow rule>Ma conviction</Eyebrow>
             <h2 className="jg-h2 mt-6">
               Votre valeur n’a pas besoin d’être inventée.
               <br />
@@ -268,8 +265,7 @@ export default function AProposPage() {
       {/* Sous un autre angle */}
       <Section tone="navy">
         <Container>
-          <GoldLine />
-          <h2 className="jg-h2 mt-6">Sous un autre angle.</h2>
+          <h2 className="jg-h2">Sous un autre angle.</h2>
           <div className="mt-5 max-w-[720px] font-heading text-[1.25rem] leading-snug font-medium text-white/85 md:text-[1.375rem]">
             <p>Parfois, la réponse n’est pas de chercher davantage.</p>
             <p className="mt-1">Elle consiste simplement à regarder autrement ce qui était déjà là.</p>

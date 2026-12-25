@@ -80,8 +80,8 @@ export function SiteMenu({ showTest = false }: { showTest?: boolean }) {
                             aria-current={active ? "page" : undefined}
                             onClick={() => setOpen(false)}
                             className={cn(
-                              "block rounded-[7px] border-l-2 px-3 py-2.5 transition-colors duration-200 hover:bg-ivory",
-                              active ? "border-gold bg-ivory" : "border-transparent",
+                              "block rounded-[7px] px-3 py-2.5 transition-colors duration-200 hover:bg-ivory",
+                              active && "bg-ivory",
                             )}
                           >
                             <span className="block font-heading text-[16px] leading-snug font-semibold text-navy">{item.label}</span>

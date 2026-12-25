@@ -37,16 +37,21 @@ export function Section({
   );
 }
 
-/** Small uppercase label above a title (Montserrat, wide tracking). */
-export function Eyebrow({ className, ...props }: React.ComponentProps<"p">) {
+/** Small uppercase label above a title (Montserrat, wide tracking); `rule` sets the short gold line beside it. */
+export function Eyebrow({ className, rule, children, ...props }: React.ComponentProps<"p"> & { rule?: boolean }) {
   return (
     <p
       className={cn(
-        "font-heading text-[13px] font-semibold tracking-[0.16em] text-navy uppercase [.jg-on-navy_&]:text-white/85",
+        "font-heading text-[13px] font-semibold tracking-[0.14em] text-navy uppercase [.jg-on-navy_&]:text-white/85",
+        rule && "flex gap-3",
         className,
       )}
       {...props}
-    />
+    >
+      {/* Same gold rule + label pair as in the case studies (CaseBlock). */}
+      {rule && <span aria-hidden className="mt-[0.7em] h-0.5 w-8 shrink-0 bg-gold" />}
+      {rule ? <span>{children}</span> : children}
+    </p>
   );
 }
 

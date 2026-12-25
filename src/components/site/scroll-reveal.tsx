@@ -39,10 +39,10 @@ export function ScrollReveal() {
       const index = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el);
       const animation = el.animate(
         [
-          { opacity: 0, translate: "0 24px" },
+          { opacity: 0, translate: "0 14px" },
           { opacity: 1, translate: "0 0" },
         ],
-        { duration: 800, delay: Math.min(index, 5) * 110, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
+        { duration: 600, delay: Math.min(index, 4) * 70, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" },
       );
       animation.pause(); // held on its first frame (hidden) until the block comes into view
       waiting.set(el, animation);
