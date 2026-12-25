@@ -6,7 +6,7 @@ import { Container } from "@/components/site/ui";
 
 /**
  * Review page for the new JG® components (ideas from uiverse.io, rebuilt in the brand).
- * Staging and local only: on the live site (VERCEL_ENV=production) it does not exist.
+ * Staging and local only: on the live site (VERCEL_ENV or APP_ENV = production) it does not exist.
  */
 export const metadata: Metadata = {
   title: "Vitrine des composants",
@@ -39,7 +39,7 @@ function Block({ n, title, text, source, children, navy = false }: { n: string; 
 }
 
 export default function VitrinePage() {
-  if (process.env.VERCEL_ENV === "production") notFound();
+  if (process.env.VERCEL_ENV === "production" || process.env.APP_ENV === "production") notFound();
 
   return (
     <main className="bg-[var(--jg-ivory)]">

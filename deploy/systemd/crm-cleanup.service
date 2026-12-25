@@ -1,0 +1,11 @@
+[Unit]
+Description=Coach CRM: weekly clean-up of old images
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=crm
+# Only unnamed leftovers: the current and the previous version keep their names.
+ExecStart=/usr/bin/docker image prune -f
+ExecStart=/usr/bin/docker builder prune -f --filter until=336h
