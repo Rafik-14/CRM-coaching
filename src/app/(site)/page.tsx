@@ -165,43 +165,41 @@ const OFFERS = [
   },
 ] as const;
 
-function OfferCopy({ offer, dark = false }: { offer: (typeof OFFERS)[number]; dark?: boolean }) {
+function OfferCopy({ offer }: { offer: (typeof OFFERS)[number] }) {
   return (
-    <div className={cn("grid gap-4", dark && "text-white/85")}>
-      <h3 className={cn("font-heading text-[17px] leading-snug font-semibold", dark ? "text-white" : "text-navy")}>
-        {offer.heading}
-      </h3>
+    <div className="grid gap-4">
+      <h3 className="font-heading text-[17px] leading-snug font-semibold text-navy">{offer.heading}</h3>
       {offer.paragraphs.map((p) => (
         <p key={p}>{p}</p>
       ))}
-      {offer.goal && (
-        <p className={cn("border-t pt-4 font-semibold", dark ? "border-white/20 text-white" : "border-navy/15 text-navy")}>
-          <strong className={dark ? "text-gold!" : "text-[var(--offer)]!"}>L’objectif</strong>
-          <br />
-          {offer.goal}
-        </p>
-      )}
+      <span aria-hidden data-reveal-line className="block h-px origin-left bg-navy/15" />
+      <p className="font-semibold text-navy">
+        <strong className="text-[var(--offer)]!">L’objectif</strong>
+        <br />
+        {offer.goal}
+      </p>
     </div>
   );
 }
 
-function OfferIncludes({ offer, dark = false }: { offer: (typeof OFFERS)[number]; dark?: boolean }) {
+function OfferIncludes({ offer }: { offer: (typeof OFFERS)[number] }) {
   return (
     <div className="jg-small">
-      <p className={cn("font-semibold", dark ? "text-white" : "text-navy")}>Votre accompagnement comprend :</p>
+      <p className="font-semibold text-navy">Votre accompagnement comprend :</p>
       <ul className="mt-2 grid gap-1.5">
         {offer.items.map((item) => (
           <li key={item} className="flex items-start gap-2">
             <Check
               aria-hidden
-              className={cn("mt-[3px] size-4 shrink-0", dark ? "text-gold" : "text-[var(--offer)]")}
+              data-reveal-tick
+              className="mt-[3px] size-4 shrink-0 text-[var(--offer)]"
               strokeWidth={2.5}
             />
             {item}
           </li>
         ))}
       </ul>
-      {offer.note && <p className={cn("mt-3 font-semibold", dark ? "text-white" : "text-navy")}>{offer.note}</p>}
+      <p className="mt-3 font-semibold text-navy">{offer.note}</p>
     </div>
   );
 }
@@ -555,7 +553,7 @@ export default function HomePage() {
             </div>
           </div>
           {/* Phones: fold-out list, the first one open. Each formula keeps its colour (number, line, subtitle). */}
-          <div className="mt-8 border-t border-navy/15 md:hidden">
+          <div data-reveal-children className="mt-8 border-t border-navy/15 md:hidden">
             {OFFERS.map((offer, i) => (
               <details
                 key={offer.name}
@@ -583,50 +581,34 @@ export default function HomePage() {
             ))}
           </div>
           {/* Tablet and desktop: one wide row per formula, with the need, approach and outcomes kept distinct. */}
-          <ul className="mt-12 hidden gap-5 md:grid">
-            {OFFERS.map((offer, i) => {
-              const dark = i === OFFERS.length - 1;
-              return (
-                <li
-                  key={offer.name}
-                  style={{ "--offer": dark ? "var(--color-gold)" : offerColor(offer.slug) } as React.CSSProperties}
-                >
-                  <Card
-                    className={cn(
-                      "border-transparent p-6 hover:border-[var(--offer)] md:p-9",
-                      CARD_HOVER,
-                      dark ? "jg-on-navy bg-navy text-white" : i === 1 ? "bg-[color-mix(in_oklab,var(--jg-light-gray)_45%,white)]" : "bg-ivory",
-                    )}
-                  >
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,0.9fr)] lg:gap-10">
-                      <div className="flex flex-col items-start">
-                        <p className={cn("font-heading text-[13px] font-semibold tracking-[0.12em] uppercase", dark ? "text-gold" : "text-[var(--offer)]")}>
-                          {String(i + 1).padStart(2, "0")} · {offer.need}
-                        </p>
-                        <h3 className={cn("jg-h3 mt-3 font-heading font-semibold", dark ? "text-white" : "text-navy")}>{offer.name}</h3>
-                        <p className={cn("mt-2 font-heading text-[15px] leading-snug font-medium italic", dark ? "text-white/85" : "text-[var(--offer)]")}>
-                          {offer.tagline}
-                        </p>
-                        {offer.note && (
-                          <p className={cn("mt-3 rounded-[6px] px-3 py-2 text-[13px]", dark ? "bg-white/10 text-white" : "bg-white text-navy")}>
-                            {offer.note}
-                          </p>
-                        )}
-                        <ArrowLink href={offer.href} className={cn("mt-4", OFFER_LINK, dark && "[.jg-on-navy_&]:text-gold")}>
-                          {offer.link}
-                        </ArrowLink>
-                      </div>
-                      <div>
-                        <OfferCopy offer={offer} dark={dark} />
-                      </div>
-                      <div>
-                        <OfferIncludes offer={offer} dark={dark} />
-                      </div>
+          <ul data-reveal-cards className="mt-12 hidden gap-5 md:grid">
+            {OFFERS.map((offer, i) => (
+              <li key={offer.name} style={{ "--offer": offerColor(offer.slug) } as React.CSSProperties}>
+                <Card className={cn("border-transparent bg-ivory p-6 hover:border-[var(--offer)] md:p-9", CARD_HOVER)}>
+                  <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)_minmax(0,0.9fr)] lg:gap-10">
+                    <div data-reveal-part className="flex flex-col items-start">
+                      <p className="font-heading text-[13px] font-semibold tracking-[0.12em] text-[var(--offer)] uppercase">
+                        {String(i + 1).padStart(2, "0")} · {offer.need}
+                      </p>
+                      <h3 className="jg-h3 mt-3 font-heading font-semibold text-navy">{offer.name}</h3>
+                      <p className="mt-2 font-heading text-[15px] leading-snug font-medium text-[var(--offer)] italic">
+                        {offer.tagline}
+                      </p>
+                      <p className="mt-3 rounded-[6px] bg-white px-3 py-2 text-[13px] text-navy">{offer.note}</p>
+                      <ArrowLink href={offer.href} className={cn("mt-4", OFFER_LINK)}>
+                        {offer.link}
+                      </ArrowLink>
                     </div>
-                  </Card>
-                </li>
-              );
-            })}
+                    <div data-reveal-part>
+                      <OfferCopy offer={offer} />
+                    </div>
+                    <div data-reveal-part>
+                      <OfferIncludes offer={offer} />
+                    </div>
+                  </div>
+                </Card>
+              </li>
+            ))}
           </ul>
           <div className={cn("mt-12 flex flex-col gap-6 rounded-[12px] bg-ivory p-7 md:flex-row md:items-center md:justify-between md:p-10", CARD_HOVER)}>
             <div>
