@@ -6,7 +6,7 @@ import { ArrowDown, ArrowRight, RotateCcw } from "lucide-react";
 import { MONOGRAM_LETTERS, MONOGRAM_MARK, MONOGRAM_VIEWBOX } from "../monogram";
 import { cinemaAudio } from "./audio";
 import { CinemaHUD } from "./hud";
-import { IntroFilm } from "./intro-film";
+import { IntroFilm, type IntroFilmHandle } from "./intro-film";
 import { gsap, reducedMotion, SplitText, useGSAP } from "./gsap";
 import { setWorld } from "./world";
 
@@ -22,12 +22,13 @@ export type LandingTexts = {
  */
 export function CinemaLanding({ texts, savedCount }: { texts: LandingTexts; savedCount: number }) {
   const root = useRef<HTMLDivElement>(null);
+  const film = useRef<IntroFilmHandle>(null);
   const router = useRouter();
   const [started, setStarted] = useState(false); // first tap: sound allowed, the reveal begins
   const [revealed, setRevealed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   // INTRO_LINES: presents · "Vous avez une valeur." · "Savez-vous…" · 5 dimensions · title · subtitle · lead · ready · facts
-  const [presents, youHave, unique, dims, , , lead, ready, facts] = texts.intro;
+  const [, youHave, unique, dims, , , lead, ready, facts] = texts.intro;
   const reveal = useCallback(() => setRevealed(true), []);
 
   useEffect(() => {
@@ -41,16 +42,16 @@ export function CinemaLanding({ texts, savedCount }: { texts: LandingTexts; save
     router.prefetch("/revelateur/experience");
     document.documentElement.classList.add("rs-locked");
     // Browsers allow sound only after a gesture: one tap (or key) anywhere opens the immersion —
-    // the opening film plays over its sound score, then the curtain lifts.
+    // the opening film plays with its music, then the curtain lifts.
     // The tap is the finger lifting (pointerup / touchend / click): only those count as a gesture that may
-    // start sound on phones (pointerdown does not), so the film and its score start together everywhere.
+    // start sound on phones (pointerdown does not).
     let begun = false;
     const start = () => {
       cinemaAudio.unlock();
+      film.current?.play();
       if (begun) return;
       begun = true;
       setStarted(true);
-      cinemaAudio.playOverture();
     };
     const onKey = (e: KeyboardEvent) => (e.key === "Enter" || e.key === " ") && start();
     // Get the audio engine ready while the invitation is on screen, so the tap itself costs nothing.
@@ -65,6 +66,11 @@ export function CinemaLanding({ texts, savedCount }: { texts: LandingTexts; save
       document.documentElement.classList.remove("rs-locked");
     };
   }, [router]);
+  // The film has its own music: the ambient sound only starts once the curtain lifts.
+  useEffect(() => {
+    if (!revealed) cinemaAudio.holdBed();
+    return () => cinemaAudio.releaseBed();
+  }, [revealed]);
   useEffect(() => {
     if (!started) return;
     // The opening film ends the reveal itself (or « Passer »); reduced motion skips it.
@@ -151,8 +157,8 @@ export function CinemaLanding({ texts, savedCount }: { texts: LandingTexts; save
   return (
     <>
       <div className={`rvc-reveal ${revealed ? "is-gone" : ""} ${started ? "is-started" : ""}`}>
-        {/* Mounted from the start (laid out while the invitation is shown), played on the tap. */}
-        <IntroFilm playing={started && !revealed && !reducedMotion()} lines={{ presents, youHave, unique, dims, facts, lead }} onDone={reveal} />
+        {/* Mounted from the start, so the film loads while the invitation is shown. */}
+        <IntroFilm ref={film} playing={started && !revealed && !reducedMotion()} label={[youHave, unique, dims, lead, facts].join(" ")} onDone={reveal} />
         {!started && (
           <div className="rvc-tap" role="button" tabIndex={0} aria-label="Entrer dans Le Révélateur (avec le son)">
             <svg viewBox={MONOGRAM_VIEWBOX} aria-hidden>
