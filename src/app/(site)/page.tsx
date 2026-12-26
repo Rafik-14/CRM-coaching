@@ -743,23 +743,26 @@ export default function HomePage() {
       {/* 9 — Punchline 03 and call to action */}
       <Section tone="navy">
         <Container>
-          <div className="max-w-[900px]">
+          <div>
             <Eyebrow rule className="[.jg-on-navy_&]:text-gold">
               Méthode JG® · Jérémy Galéa
             </Eyebrow>
-            <h2 className="jg-h2 mt-5">
+            <h2 className="jg-h2 mt-5 text-balance">
               Je vous aide à rendre votre valeur évidente au moment où une décision se prend.
             </h2>
-            <p className="mt-5 font-heading text-[1.125rem] leading-snug font-semibold text-white/85 md:text-[1.25rem]">
-              Et si c’était le moment de révéler ce qui vous distingue ?
-            </p>
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
-              <BookingButton
-                source="accueil-final"
-                label="Échanger sur votre situation"
-                variant="accent"
-              />
-              <ArrowLink href="/methode">Découvrir la Méthode JG®</ArrowLink>
+            {/* Wide screens: the question on the left, the two actions on the right, under a thin line. */}
+            <div className="mt-5 flex flex-col gap-9 lg:mt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:border-t lg:border-white/15 lg:pt-8">
+              <p className="font-heading text-[1.125rem] leading-snug font-semibold text-balance text-white/85 md:text-[1.25rem]">
+                Et si c’était le moment de révéler ce qui vous distingue ?
+              </p>
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8 lg:shrink-0">
+                <BookingButton
+                  source="accueil-final"
+                  label="Échanger sur votre situation"
+                  variant="accent"
+                />
+                <ArrowLink href="/methode">Découvrir la Méthode JG®</ArrowLink>
+              </div>
             </div>
           </div>
         </Container>
