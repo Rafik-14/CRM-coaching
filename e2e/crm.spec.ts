@@ -38,6 +38,18 @@ test.describe("CRM", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Dominique");
   });
 
+  test("le menu réduit le reste après un rechargement", async ({ page, isMobile }) => {
+    test.skip(isMobile, "menu fixe : grands écrans seulement");
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/tableau-de-bord");
+    await page.getByRole("button", { name: "Réduire le menu" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-sb", "compact");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-sb", "compact");
+    expect(errors).toEqual([]);
+  });
+
   test("ajouter une tâche puis la cocher", async ({ page }) => {
     const title = `Tâche e2e ${Date.now()}`;
     await page.goto("/taches");

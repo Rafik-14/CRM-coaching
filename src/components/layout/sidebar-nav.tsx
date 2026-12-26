@@ -7,6 +7,7 @@ import { ChevronDown, ChevronsLeft, ChevronsRight, Loader2 } from "lucide-react"
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { navItems, type NavItem } from "./nav-items";
+import { SB_KEY } from "@/components/layout/first-paint";
 
 /**
  * CRM sidebar (restyle v5). No mouse-over behaviour (Jérémy found the opening/closing on hover tiring):
@@ -15,7 +16,6 @@ import { navItems, type NavItem } from "./nav-items";
  *   opens its pages in a small panel next to it.
  * The mode lives on <html data-sb="compact">, set before the first paint by the script in the CRM layout.
  */
-const SB_KEY = "jg-sidebar";
 const OPEN_KEY = "jg-sidebar-open";
 const OPEN_EVENT = "jg-sidebar-open";
 function subscribeOpen(cb: () => void) {
@@ -235,6 +235,3 @@ function flip() {
   else delete document.documentElement.dataset.sb;
   localStorage.setItem(SB_KEY, compact ? "compact" : "wide");
 }
-
-/** Inline script for the CRM layout: applies the saved mode before the first paint (no jump). */
-export const SIDEBAR_MODE_SCRIPT = `try{if(localStorage.getItem("${SB_KEY}")==="compact")document.documentElement.dataset.sb="compact"}catch(e){}`;
