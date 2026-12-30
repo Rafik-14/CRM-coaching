@@ -158,7 +158,7 @@ export default function ParcoursSignaturePage() {
 
       <Section tone="ivory">
         <Container>
-          <SectionHeading title="Ce qui change" />
+          <SectionHeading center title="Ce qui change" />
           <BeforeAfter
             className="mt-12"
             pairs={[

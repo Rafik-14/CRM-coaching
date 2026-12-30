@@ -62,7 +62,7 @@ export default function BilanPage() {
 
       <Section tone="ivory">
         <Container>
-          <SectionHeading title="Et si vous preniez le temps de réfléchir à la suite de votre parcours professionnel ?">
+          <SectionHeading center title="Et si vous preniez le temps de réfléchir à la suite de votre parcours professionnel ?">
             <p>
               Vous ressentez le besoin de faire le point, d’envisager une reconversion, de retrouver du sens dans votre
               travail ou de construire un nouveau projet professionnel ?
@@ -97,7 +97,7 @@ export default function BilanPage() {
 
       <Section tone="navy" size="compact">
         <Container>
-          <Statement className="max-w-[820px]">Vous n’avez pas à avoir toutes les réponses pour commencer.</Statement>
+          <Statement className="max-w-[820px] md:mx-auto md:text-center">Vous n’avez pas à avoir toutes les réponses pour commencer.</Statement>
         </Container>
       </Section>
 

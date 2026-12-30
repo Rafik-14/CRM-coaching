@@ -265,12 +265,12 @@ export default function AProposPage() {
       {/* Sous un autre angle */}
       <Section tone="navy">
         <Container>
-          <h2 className="jg-h2">Sous un autre angle.</h2>
-          <div className="mt-5 max-w-[720px] font-heading text-[1.25rem] leading-snug font-medium text-white/85 md:text-[1.375rem]">
+          <h2 className="jg-h2 md:text-center">Sous un autre angle.</h2>
+          <div className="mt-5 max-w-[720px] md:mx-auto md:text-center md:[&>p]:text-balance! font-heading text-[1.25rem] leading-snug font-medium text-white/85 md:text-[1.375rem]">
             <p>Parfois, la réponse n’est pas de chercher davantage.</p>
             <p className="mt-1">Elle consiste simplement à regarder autrement ce qui était déjà là.</p>
           </div>
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:flex-wrap md:justify-center">
             <BookingButton source="a-propos" variant="light" />
             <ButtonLink href="/methode" variant="outline-light">
               Découvrir la Méthode JG®

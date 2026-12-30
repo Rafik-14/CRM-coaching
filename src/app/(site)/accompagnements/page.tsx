@@ -26,7 +26,7 @@ export default function AccompagnementsPage() {
     <>
       <Section className="pt-10 pb-10 md:pt-16 md:pb-14 lg:pt-20 lg:pb-16">
         <Container>
-          <SectionHeading as="h1" eyebrow="JG® · Accompagnements" title="Votre prochaine étape commence ici.">
+          <SectionHeading center as="h1" eyebrow="JG® · Accompagnements" title="Votre prochaine étape commence ici.">
             <p>
               Trois accompagnements. Trois façons de révéler votre singularité et de faire reconnaître ce que vous apportez.
             </p>
@@ -39,7 +39,7 @@ export default function AccompagnementsPage() {
           <Suspense fallback={<OfferListSkeleton />}>
             <OfferList />
           </Suspense>
-          <p className="jg-small mt-8 max-w-[760px]">
+          <p className="jg-small mt-8 max-w-[760px] md:mx-auto md:text-center md:text-balance!">
             Les tarifs sont indiqués en euros et en francs suisses selon la zone de facturation. Les montants sont définis
             séparément et ne correspondent pas à une conversion au taux de change en vigueur.
           </p>

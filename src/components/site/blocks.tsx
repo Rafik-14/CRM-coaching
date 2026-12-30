@@ -2,6 +2,9 @@ import { ArrowDown, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BookingButton, Container, Eyebrow, Section } from "./ui";
 
+/** Centred label: without the gold line, which would push the words off the middle. */
+export const CENTRED_EYEBROW = "md:justify-center md:[&>span[aria-hidden]]:hidden";
+
 /** Eyebrow (with its gold line) + H2 (+ optional intro, kept to a comfortable reading width). */
 export function SectionHeading({
   eyebrow,
@@ -9,6 +12,7 @@ export function SectionHeading({
   children,
   as: Tag = "h2",
   num,
+  center,
   className,
 }: {
   eyebrow?: string;
@@ -17,18 +21,20 @@ export function SectionHeading({
   as?: "h1" | "h2";
   /** Gold section number, shown on phones only (« 01 »). */
   num?: number;
+  /** Centred from tablets up, for a heading with nothing beside it. Phones keep the left edge. */
+  center?: boolean;
   className?: string;
 }) {
   return (
-    <div className={cn(Tag === "h1" ? "max-w-[940px]" : "max-w-[820px]", className)}>
+    <div className={cn(Tag === "h1" ? "max-w-[940px]" : "max-w-[820px]", center && "md:mx-auto md:text-center", className)}>
       {(eyebrow || num) && (
-        <div className="flex items-baseline gap-3">
+        <div className={cn("flex items-baseline gap-3", center && "md:justify-center")}>
           {num && <SectionNumber n={num} />}
-          {eyebrow && <Eyebrow rule>{eyebrow}</Eyebrow>}
+          {eyebrow && <Eyebrow rule className={center ? CENTRED_EYEBROW : undefined}>{eyebrow}</Eyebrow>}
         </div>
       )}
       <Tag className={cn(Tag === "h1" ? "jg-h1" : "jg-h2", (eyebrow || num) && "mt-5")}>{title}</Tag>
-      {children && <div className="jg-prose mt-6">{children}</div>}
+      {children && <div className={cn("jg-prose mt-6", center && "md:[&>p]:mx-auto md:[&>p]:text-balance!")}>{children}</div>}
     </div>
   );
 }
@@ -182,7 +188,7 @@ export function FinalCta({
 }) {
   return (
     <Section tone="navy">
-      <Container className={cn("grid gap-8", children && "lg:grid-cols-[1.15fr_0.85fr] lg:gap-20")}>
+      <Container className={cn("grid gap-8", children ? "lg:grid-cols-[1.15fr_0.85fr] lg:gap-20" : "md:justify-items-center md:text-center")}>
         <h2 className="jg-h2 max-w-[820px]">{title}</h2>
         <div className={cn(children && "lg:pt-2")}>
           {children && (

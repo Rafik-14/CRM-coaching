@@ -3,7 +3,7 @@ import Image, { type StaticImageData } from "next/image";
 import { ExternalLink, Play } from "lucide-react";
 import { BOOK } from "@/components/site/content";
 import { PostcardPile } from "@/components/site/postcard-pile";
-import { SectionHeading } from "@/components/site/blocks";
+import { CENTRED_EYEBROW, SectionHeading } from "@/components/site/blocks";
 import { siteButton } from "@/components/site/button";
 import { Container, Eyebrow, Section } from "@/components/site/ui";
 import { cn } from "@/lib/utils";
@@ -149,11 +149,11 @@ export default function ChantDuMerlePage() {
 
       <Section tone="navy">
         <Container>
-          <Eyebrow rule>Le Chant du Merle</Eyebrow>
-          <div className="mt-5">
+          <Eyebrow rule className={CENTRED_EYEBROW}>Le Chant du Merle</Eyebrow>
+          <div className="mt-5 md:text-center">
             <p className="jg-h2 font-heading font-semibold">Derrière chaque porte se cache une vérité.</p>
           </div>
-          <div className="mt-10">
+          <div className="mt-10 md:[&>*]:justify-center">
             <BookLinks onNavy />
           </div>
         </Container>
@@ -161,7 +161,7 @@ export default function ChantDuMerlePage() {
 
       <Section tone="ivory">
         <Container>
-          <SectionHeading title="Un livre, mille voyages intérieurs">
+          <SectionHeading center title="Un livre, mille voyages intérieurs">
             <p>De pays en pays, Le Chant du Merle poursuit son chemin.</p>
             <p>
               <strong>Et si le prochain voyage était le vôtre ?</strong>
@@ -172,7 +172,7 @@ export default function ChantDuMerlePage() {
             « Certaines histoires nous emmènent bien plus loin qu’on ne l’imagine. »
           </p>
           <BookPostcards />
-          <div className="mt-12 md:mt-16">
+          <div className="mt-12 md:mt-16 md:text-center">
             <AmazonLink>Découvrir Le Chant du Merle sur Amazon</AmazonLink>
           </div>
         </Container>

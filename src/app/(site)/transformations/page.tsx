@@ -21,6 +21,7 @@ export default function TransformationsPage() {
       <Section className="pt-10 pb-10 md:pt-16 md:pb-14 lg:pt-20 lg:pb-16">
         <Container>
           <SectionHeading
+            center
             as="h1"
             eyebrow="Transformations"
             title="Quand on comprend mieux son parcours, on ne se présente plus de la même manière."

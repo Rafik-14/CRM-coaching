@@ -149,7 +149,7 @@ export default function PourQuiPage() {
     <>
       <Section className="pt-10 md:pt-16 lg:pt-20">
         <Container>
-          <SectionHeading as="h1" eyebrow="Pour qui ?" title="Votre valeur ne suffit pas toujours à faire la différence.">
+          <SectionHeading center as="h1" eyebrow="Pour qui ?" title="Votre valeur ne suffit pas toujours à faire la différence.">
             <p>
               Vous avez des compétences, une expérience, un potentiel ou une expertise. Encore faut-il savoir les exprimer, les
               rendre lisibles et les faire reconnaître au bon moment.
