@@ -33,6 +33,15 @@ test.describe("accès et sécurité", () => {
     await context.close();
   });
 
+  test("la connexion ne passe que par le formulaire (limite d’essais)", async ({ browser }) => {
+    const { page, context } = await visitor(browser);
+    for (const path of ["/api/auth/sign-in/email", "/api/auth/sign-in/email/"]) {
+      const res = await page.request.post(path, { data: { email: "coach@demo.test", password: "essai-direct" }, headers: { origin: test.info().project.use.baseURL! } });
+      expect(res.status(), path).toBe(404);
+    }
+    await context.close();
+  });
+
   test("les liens privés inventés ne donnent accès à rien", async ({ browser }) => {
     const { page, context } = await visitor(browser);
     const fake = "A".repeat(43);

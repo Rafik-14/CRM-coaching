@@ -38,8 +38,9 @@ export function CallbackActions({ id, status }: { id: string; status: string }) 
           disabled={pending || !when}
           onClick={() =>
             start(async () => {
-              // The input is in the coach's local time; send an absolute instant.
-              const r = await scheduleCallback(id, new Date(when).toISOString());
+              // Typed in the coach's time zone (the one of the Agenda), whatever the zone of this device.
+              const [date, time] = when.split("T");
+              const r = await scheduleCallback(id, date, time);
               (r.ok ? toast.success : toast.error)(r.message);
             })
           }

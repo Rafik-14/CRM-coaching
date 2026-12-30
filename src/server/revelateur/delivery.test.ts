@@ -10,8 +10,10 @@ import {
   attemptDelivery,
   deliveryOf,
   dueDeliveries,
+  findByLink,
   maskEmail,
   normaliseEmail,
+  queueResend,
   releaseStuckDeliveries,
   requestDelivery,
   stateOf,
@@ -120,7 +122,8 @@ describe("Révélateur report delivery", () => {
     assert.equal(d.status, "awaiting_report");
     assert.ok(d.nextAttemptAt! > now, "looked at again later");
     assert.ok((await dueDeliveries(t.db, new Date(now.getTime() + 16 * 60_000))).some((x) => x.id === d.id));
-    assert.equal(await attemptDelivery(t.db, d.id, deps()), "sent");
+    assert.equal(await attemptDelivery(t.db, d.id, deps(), now), "skipped", "not before the next attempt is due");
+    assert.equal(await attemptDelivery(t.db, d.id, deps(), d.nextAttemptAt!), "sent");
   });
 
   it("retries a failed send with back-off, then gives up", async () => {
@@ -129,15 +132,51 @@ describe("Révélateur report delivery", () => {
     const v = await verifyDelivery(t.db, token);
     assert.ok(v.ok);
     const failing = deps({ send: async () => ({ ok: false, id: null, error: "SMTP down" }) });
+    let at = new Date();
     for (let i = 1; i <= MAX_ATTEMPTS; i++) {
-      assert.equal(await attemptDelivery(t.db, v.delivery.id, failing), "failed");
+      assert.equal(await attemptDelivery(t.db, v.delivery.id, failing, at), "failed");
       const d = (await deliveryOf(t.db, id))!;
       assert.equal(d.attempts, i);
-      if (i < MAX_ATTEMPTS) assert.ok(d.nextAttemptAt, "scheduled again");
+      if (i < MAX_ATTEMPTS) {
+        assert.ok(d.nextAttemptAt, "scheduled again");
+        assert.equal(await attemptDelivery(t.db, v.delivery.id, failing, at), "skipped", "opening the page again does not jump the queue");
+        at = d.nextAttemptAt;
+      }
     }
     const d = (await deliveryOf(t.db, id))!;
     assert.equal(d.nextAttemptAt, null);
     assert.deepEqual(stateOf(d), { status: "failed", email: "f•••@exemple.fr", givenUp: true });
+    const later = new Date(Date.now() + 30 * 86_400_000);
+    assert.equal(await attemptDelivery(t.db, d.id, deps(), later), "skipped", "given up: no more automatic attempts");
+    await queueResend(t.db, id, null, later);
+    assert.equal(await attemptDelivery(t.db, d.id, deps(), later), "sent", "the coach can still send it again");
+  });
+
+  it("opening the link changes nothing (mail scanners open links too)", async () => {
+    const id = await confirmed();
+    const { token } = await requestDelivery(t.db, id, { email: "scan@exemple.fr", firstName: "" });
+    const before = await deliveryOf(t.db, id);
+    const f = await findByLink(t.db, token);
+    assert.ok(f.ok && f.delivery.status === "awaiting_verification");
+    assert.deepEqual(await deliveryOf(t.db, id), before);
+    assert.deepEqual(await findByLink(t.db, "nope"), { ok: false, reason: "unknown" });
+  });
+
+  it("a report that crashes is recorded, retried with back-off, then given up", async () => {
+    const id = await confirmed();
+    const { token } = await requestDelivery(t.db, id, { email: "crash@exemple.fr", firstName: "" });
+    const v = await verifyDelivery(t.db, token);
+    assert.ok(v.ok);
+    const broken = deps({ buildPdf: async () => Promise.reject(new Error("police introuvable")) });
+    let at = new Date();
+    for (let i = 1; i <= MAX_ATTEMPTS; i++) {
+      assert.equal(await attemptDelivery(t.db, v.delivery.id, broken, at), "failed");
+      const d = (await deliveryOf(t.db, id))!;
+      assert.equal(d.attempts, i);
+      assert.match(d.lastError!, /police introuvable/);
+      at = d.nextAttemptAt ?? at;
+    }
+    assert.equal((await deliveryOf(t.db, id))!.nextAttemptAt, null);
   });
 
   it("puts back in the queue a delivery left « sending » by a stopped process", async () => {

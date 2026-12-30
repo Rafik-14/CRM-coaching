@@ -5,11 +5,11 @@ import { cookies } from "next/headers";
 import { DIMENSIONS, QUESTION_DIMENSIONS, QUESTION_IDS } from "@/lib/revelateur/scoring";
 import { db } from "@/server/db";
 import { clientIp, rateLimited } from "@/server/rate-limit";
-import { logEvent, normalisePhone, requestCallback } from "@/server/revelateur/crm";
-import { deliveryOf, requestDelivery, stateOf, type DeliveryState } from "@/server/revelateur/delivery";
+import { logEvent } from "@/server/revelateur/crm";
+import { deliveryOf, requestDelivery, stateOf, verifyDelivery, type DeliveryState } from "@/server/revelateur/delivery";
 import { contactForCallback } from "@/server/revelateur/crm-links";
 import { revelateurEnabled } from "@/server/revelateur/flag";
-import { sendVerification } from "@/server/revelateur/send-delivery";
+import { runDelivery, sendVerification } from "@/server/revelateur/send-delivery";
 import {
   RESUME_DAYS,
   confirmSession,
@@ -152,18 +152,38 @@ export async function requestReport(email: string, firstName: string, callback?:
     return { state: stateOf(await deliveryOf(db, session.id)), error: "Trop de tentatives. Réessayez dans quelques minutes." };
   }
   try {
-    // Callback request: only when the box was ticked, and the number is checked before anything is saved.
-    if (callback) normalisePhone(callback.phone);
-    const { token, delivery, participantId } = await requestDelivery(db, session.id, { email, firstName });
-    if (callback) {
-      const cb = await requestCallback(db, { sessionId: session.id, participantId, phone: callback.phone });
-      // Decision of 26 Nov: an explicit callback request enters the Pipeline (contact + « Rappeler » task).
-      after(() => contactForCallback(cb.id).then(() => undefined));
-    }
+    // Callback request (box ticked): the number is kept with the address and only reaches the CRM once it is confirmed.
+    const { token, delivery } = await requestDelivery(db, session.id, { email, firstName, callbackPhone: callback?.phone });
     after(() => sendVerification(delivery, token));
     return { state: stateOf(delivery) };
   } catch (e) {
     if (!isUserError(e)) console.error("[revelateur] report request failed", e instanceof Error ? e.name : "unknown");
     return { state: stateOf(await deliveryOf(db, session.id)), error: isUserError(e) ? (e as Error).message : "Une erreur est survenue. Réessayez." };
+  }
+}
+
+export type ConfirmAddressResult = { ok: true; state: DeliveryState } | { ok: false; error: string };
+
+/**
+ * « Confirmer mon adresse » on the page opened from the e-mail. A deliberate click: opening the link changes
+ * nothing, because mail scanners and previews open links by themselves. The report is sent right away when
+ * possible; otherwise the scheduled job keeps trying (same PDF, no recalculation).
+ */
+export async function confirmReportAddress(token: string): Promise<ConfirmAddressResult> {
+  if (!revelateurEnabled()) return { ok: false, error: "Indisponible." };
+  if (await rateLimited(`revelateur:confirm:${await clientIp()}`, REPORT_LIMIT, 60 * 60_000)) {
+    return { ok: false, error: "Trop de tentatives. Réessayez dans quelques minutes." };
+  }
+  try {
+    const v = await verifyDelivery(db, token);
+    if (!v.ok) return { ok: false, error: v.reason === "expired" ? "Ce lien n'est plus valable." : "Ce lien n'est pas reconnu." };
+    // Decision of 26 Nov: an explicit callback request enters the Pipeline (contact + « Rappeler » task).
+    const { callbackId } = v;
+    if (callbackId) after(() => contactForCallback(callbackId).then(() => undefined));
+    await runDelivery(v.delivery.id);
+    return { ok: true, state: stateOf(await deliveryOf(db, v.delivery.sessionId)) };
+  } catch (e) {
+    console.error("[revelateur] address confirmation failed", e instanceof Error ? e.name : "unknown");
+    return { ok: false, error: "Une erreur est survenue. Réessayez." };
   }
 }

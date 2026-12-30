@@ -276,6 +276,7 @@ async function FollowUps({ from }: { from?: Date }) {
                   <a href={`mailto:${r.email}`} className="text-muted-foreground hover:underline">
                     {r.email}
                   </a>
+                  {r.callbackPhone && <span className="block text-xs text-muted-foreground">Souhaite être rappelé(e) · {r.callbackPhone}</span>}
                 </td>
                 <td className={cn(td, "whitespace-nowrap")}>
                   {fmtDate(r.linkSentAt)}

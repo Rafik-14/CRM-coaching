@@ -37,9 +37,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { FormField, toDateInput, toTimeInput } from "@/components/form-field";
+import { FormField } from "@/components/form-field";
 import { cn } from "@/lib/utils";
-import { formatDayTime } from "@/lib/format";
+import { wallTime } from "@/lib/booking";
+import { APP_TIME_ZONE, formatDayTime } from "@/lib/format";
 import { sessionStatusLabel, type SESSION_STATUSES } from "@/lib/validations/phase1";
 import {
   deleteSession,
@@ -352,6 +353,7 @@ function RescheduleDialog({
   onOpenChange: (o: boolean) => void;
   session: SessionCardData;
 }) {
+  const at = wallTime(session.startsAt, APP_TIME_ZONE);
   const [state, formAction, pending] = useActionState<ActionState, FormData>(async (prev, fd) => {
     const r = await rescheduleSession(prev, fd);
     if (r.ok) {
@@ -371,13 +373,12 @@ function RescheduleDialog({
         </DialogHeader>
         <form action={formAction} className="grid gap-4">
           <input type="hidden" name="sessionId" value={session.id} />
-          <input type="hidden" name="tzOffset" value={new Date().getTimezoneOffset()} />
           <div className="grid grid-cols-2 gap-4">
             <FormField label="Date" htmlFor="date" error={err("date")}>
-              <Input id="date" name="date" type="date" defaultValue={toDateInput(session.startsAt)} required />
+              <Input id="date" name="date" type="date" defaultValue={at.date} required />
             </FormField>
             <FormField label="Heure" htmlFor="time" error={err("time")}>
-              <Input id="time" name="time" type="time" step={300} defaultValue={toTimeInput(session.startsAt)} required />
+              <Input id="time" name="time" type="time" step={300} defaultValue={at.time} required />
             </FormField>
           </div>
           <DialogFooter>

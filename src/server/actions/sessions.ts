@@ -7,6 +7,9 @@ import { db } from "@/server/db";
 import { activityLog, clientPackages, coachingSessions, packages, sessionNotes, tasks } from "@/server/db/schema";
 import { requireCoach } from "@/server/dal";
 import { extendManageTokens } from "@/server/access-tokens";
+import { SLOT_TAKEN, lockAndCheckSlot } from "@/server/booking";
+import { wallTimeToUtc } from "@/lib/booking";
+import { APP_TIME_ZONE } from "@/lib/format";
 import { onDiscoveryDone, onSessionCounted } from "@/server/sequences";
 import { advanceProspectAfterEchange } from "@/server/pipeline-automation";
 import { DISCOVERY_TYPE } from "@/lib/validations/coaching";
@@ -38,9 +41,9 @@ async function countAgainstPackage(session: Session) {
 }
 
 /** Give the session back to its package (status changed away from "done", or deleted). */
-async function uncount(session: Session) {
+async function uncount(session: Session, executor: Pick<typeof db, "update"> = db) {
   if (!session.clientPackageId) return;
-  await db
+  await executor
     .update(clientPackages)
     .set({ sessionsUsed: sql`greatest(${clientPackages.sessionsUsed} - 1, 0)` })
     .where(eq(clientPackages.id, session.clientPackageId));
@@ -89,18 +92,21 @@ export async function rescheduleSession(_prev: ActionState, formData: FormData):
   const session = await getSession(v.sessionId);
   if (!session) return { error: "Séance introuvable." };
 
-  const [y, m, d] = v.date.split("-").map(Number);
-  const [hh, mm] = v.time.split(":").map(Number);
-  const startsAt = new Date(Date.UTC(y, m - 1, d, hh, mm) + v.tzOffset * 60_000);
-
-  if (session.status === "done") await uncount(session);
+  const startsAt = wallTimeToUtc(v.date, v.time, APP_TIME_ZONE);
   const moved = startsAt.getTime() !== session.startsAt.getTime();
-  await db
-    .update(coachingSessions)
-    // A new date gets its own reminders.
-    .set({ startsAt, status: "planned", clientPackageId: null, ...(moved && { reminder24hSentAt: null, reminder1hSentAt: null }) })
-    .where(eq(coachingSessions.id, session.id));
-  if (moved) await extendManageTokens(db, session.id, startsAt);
+  const done = await db.transaction(async (tx) => {
+    // Same lock as the online bookings: nobody can take the slot between the check and the move.
+    if (!(await lockAndCheckSlot(tx, { startsAt, durationMin: session.durationMin, bufferMinutes: 0, excludeSessionId: session.id }))) return false;
+    if (session.status === "done") await uncount(session, tx);
+    await tx
+      .update(coachingSessions)
+      // A new date gets its own reminders.
+      .set({ startsAt, status: "planned", clientPackageId: null, ...(moved && { reminder24hSentAt: null, reminder1hSentAt: null }) })
+      .where(eq(coachingSessions.id, session.id));
+    if (moved) await extendManageTokens(tx, session.id, startsAt);
+    return true;
+  });
+  if (!done) return { error: SLOT_TAKEN };
   await db
     .insert(activityLog)
     .values({ actorId: user.id, entity: "contact", entityId: session.contactId, action: "session_rescheduled" });

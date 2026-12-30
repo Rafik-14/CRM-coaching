@@ -28,7 +28,6 @@ export const rescheduleSchema = z.object({
   sessionId: z.uuid(),
   date: z.iso.date("Choisissez une date."),
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Choisissez un horaire."),
-  tzOffset: z.coerce.number().int().min(-840).max(840),
 });
 
 /** Template answers arrive as `f:<label>` fields. */

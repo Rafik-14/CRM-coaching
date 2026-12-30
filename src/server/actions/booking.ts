@@ -49,23 +49,24 @@ export async function bookEchange(_prev: SiteFormState, formData: FormData): Pro
     .filter(Boolean)
     .join("\n");
 
-  const { contactId } = await findOrCreateSiteContact(
-    {
-      firstName: v.firstName,
-      lastName: v.lastName,
-      email: v.email,
-      phone: v.phone,
-      segment: v.segment,
-      subSegment: v.segment === "particulier" ? v.subSegment : null,
-      stake: v.stake,
-      cta: v.source ? `Réservation (${v.source})` : "Réservation",
-    },
-    [`Échange stratégique réservé en ligne pour le ${formatDayTime(startsAt)}.`, extra].filter(Boolean).join("\n"),
-  );
-
-  const sessionId = await db.transaction(async (tx) => {
+  // The contact is created with the booking: nothing is kept about the visitor when the slot has just been taken.
+  const booked = await db.transaction(async (tx) => {
     const free = await lockAndCheckSlot(tx, { startsAt, durationMin: config.slotMinutes, bufferMinutes: config.bufferMinutes });
     if (!free) return null;
+    const { contactId } = await findOrCreateSiteContact(
+      {
+        firstName: v.firstName,
+        lastName: v.lastName,
+        email: v.email,
+        phone: v.phone,
+        segment: v.segment,
+        subSegment: v.segment === "particulier" ? v.subSegment : null,
+        stake: v.stake,
+        cta: v.source ? `Réservation (${v.source})` : "Réservation",
+      },
+      [`Échange stratégique réservé en ligne pour le ${formatDayTime(startsAt)}.`, extra].filter(Boolean).join("\n"),
+      tx,
+    );
     const [session] = await tx
       .insert(coachingSessions)
       .values({
@@ -79,11 +80,13 @@ export async function bookEchange(_prev: SiteFormState, formData: FormData): Pro
         agenda: ["Réservé en ligne depuis le site.", extra].filter(Boolean).join("\n"),
       })
       .returning({ id: coachingSessions.id });
-    return session.id;
+    return { sessionId: session.id, contactId };
   });
-  if (!sessionId) {
+  if (!booked) {
     return { error: "Ce créneau vient d’être pris. Merci d’en choisir un autre.", values };
   }
+
+  const { sessionId, contactId } = booked;
 
   await advanceProspectAfterEchange(contactId, null, "scheduled");
   await db.insert(tasks).values({

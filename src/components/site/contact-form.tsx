@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useActionState, useState, useSyncExternalStore } from "react";
 import { CircleCheck, Send } from "lucide-react";
 import { sendContactMessage } from "@/server/actions/site";
 import type { SiteFormState } from "@/lib/validations/site";
@@ -10,16 +9,21 @@ import { cn } from "@/lib/utils";
 import { siteButton } from "./button";
 import { ConsentCheckbox, Field, Honeypot, SegmentSelect, SubSegmentSelect, controlProps, inputClass } from "./form";
 
-/** « Vous préférez m'écrire ? » — reads ?profil / ?source to pre-fill the client type. */
-export function ContactForm() {
-  const params = useSearchParams();
-  const profil = params.get("profil") ?? "";
-  return <ContactFormFields profil={(SEGMENT_VALUES as readonly string[]).includes(profil) ? profil : ""} source={params.get("source") ?? ""} />;
-}
+const noSubscription = () => () => {};
 
-export function ContactFormFields({ profil = "", source = "" }: { profil?: string; source?: string }) {
+/**
+ * « Vous préférez m'écrire ? » — reads ?profil / ?source to pre-fill the client type.
+ * The address is read once the page is live (not useSearchParams, which needs a placeholder form that is then
+ * replaced): what a quick visitor has already typed stays in place.
+ */
+export function ContactForm() {
+  const params = new URLSearchParams(useSyncExternalStore(noSubscription, () => window.location.search, () => ""));
+  const asked = params.get("profil") ?? "";
+  const profil = (SEGMENT_VALUES as readonly string[]).includes(asked) ? asked : "";
+  const source = params.get("source") ?? "";
   const [state, action, pending] = useActionState<SiteFormState, FormData>(sendContactMessage, {});
-  const [segment, setSegment] = useState(profil);
+  const [picked, setSegment] = useState<string>();
+  const segment = picked ?? profil;
   const e = state.fieldErrors;
   const val = (name: string) => state.values?.[name] ?? "";
 
@@ -55,7 +59,7 @@ export function ContactFormFields({ profil = "", source = "" }: { profil?: strin
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
         <Field label="Vous êtes" name="segment" optional error={e?.segment}>
-          <SegmentSelect defaultValue={state.values?.segment ?? profil} errors={e} onChange={setSegment} />
+          <SegmentSelect key={profil} defaultValue={state.values?.segment ?? profil} errors={e} onChange={setSegment} />
         </Field>
         {segment === "particulier" && (
           <Field label="Votre situation" name="subSegment" optional error={e?.subSegment}>

@@ -130,7 +130,7 @@ export const recapFormSchema = z.object({
   recap: optionalText(6000),
   participantsShown: optionalInt(1, 100000),
   videoUrl: z
-    .union([z.literal(""), z.url("Lien invalide.").max(500)])
+    .union([z.literal(""), z.url({ protocol: /^https$/, error: "Lien invalide : il doit commencer par https://." }).max(500)])
     .optional()
     .transform((v) => v || null),
   showRecap: checkbox,

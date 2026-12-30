@@ -368,6 +368,15 @@ export const clientPackages = pgTable(
   (t) => [index("client_packages_client_idx").on(t.clientId)],
 );
 
+/** Stored files waiting to be deleted (contact erased, or a deletion that failed): retried by the scheduled job. */
+export const fileDeletions = pgTable("file_deletions", {
+  storagePath: text("storage_path").primaryKey(),
+  attempts: integer("attempts").notNull().default(0),
+  lastError: text("last_error"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const documents = pgTable(
   "documents",
   {
@@ -844,6 +853,8 @@ export const revelateurDeliveries = pgTable(
     verifyTokenHash: text("verify_token_hash").unique(),
     verifyExpiresAt: timestamp("verify_expires_at", { withTimezone: true }),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    /** Number given with a callback request: held here until the address is confirmed, then moved to the callback. */
+    callbackPhone: text("callback_phone"),
     /** Confirmation e-mails sent (rate limit on « renvoyer le lien »). */
     verifySends: smallint("verify_sends").notNull().default(0),
     attempts: smallint("attempts").notNull().default(0),

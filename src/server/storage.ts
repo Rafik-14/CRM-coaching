@@ -1,6 +1,8 @@
 import "server-only";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { db } from "@/server/db";
+import { queueFileDeletions, runFileDeletions } from "./file-cleanup";
 import { ObjectStorage, s3ConfigFromEnv } from "./object-storage";
 
 /**
@@ -34,9 +36,18 @@ export async function readStoredFile(storagePath: string) {
   return readFile(resolveSafe(storagePath));
 }
 
+/** Removes the file, or throws. A file that is already gone is not an error. */
+export async function removeStoredFile(storagePath: string) {
+  if (objects) return objects.delete(storagePath);
+  await unlink(resolveSafe(storagePath)).catch((e: NodeJS.ErrnoException) => {
+    if (e.code !== "ENOENT") throw e;
+  });
+}
+
+/** Deletes a file now; if the storage refuses, it stays queued and the scheduled job tries again. */
 export async function deleteStoredFile(storagePath: string) {
-  if (objects) return objects.delete(storagePath).catch(() => undefined);
-  await unlink(resolveSafe(storagePath)).catch(() => undefined);
+  await queueFileDeletions(db, [storagePath]);
+  await runFileDeletions(db, removeStoredFile, { paths: [storagePath] });
 }
 
 /** Check the real file content against its extension (don't trust the browser's MIME type). */
