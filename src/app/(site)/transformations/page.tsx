@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { FinalCta, SectionHeading, Statement } from "@/components/site/blocks";
 import { CaseBlock, CaseHeader, CaseQuote, ChangeList, KeyPiece } from "@/components/site/case-study";
-import { Container, GoldLine, Section } from "@/components/site/ui";
+import { Container, Section } from "@/components/site/ui";
 import yannick from "@/assets/site/yannick.webp";
 import alexandre from "@/assets/site/alexandre.webp";
 import alexandrePortrait from "@/assets/site/alexandre-portrait.webp";
@@ -18,9 +18,10 @@ export const metadata: Metadata = {
 export default function TransformationsPage() {
   return (
     <>
-      <Section className="pt-10 md:pt-16 lg:pt-20">
+      <Section className="pt-10 pb-10 md:pt-16 md:pb-14 lg:pt-20 lg:pb-16">
         <Container>
           <SectionHeading
+            center
             as="h1"
             eyebrow="Transformations"
             title="Quand on comprend mieux son parcours, on ne se présente plus de la même manière."
@@ -189,8 +190,7 @@ export default function TransformationsPage() {
       <Section tone="ivory">
         <Container className="grid items-center gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
           <div>
-          <GoldLine />
-          <h2 className="jg-h2 mt-6 max-w-[860px]">Deux parcours. Deux points de départ. Une même logique.</h2>
+          <h2 className="jg-h2 max-w-[860px]">Deux parcours. Deux points de départ. Une même logique.</h2>
           <p className="mt-6 font-heading text-[1.25rem] font-semibold tracking-[0.08em] text-navy uppercase">
             Observer. Relier. Révéler.
           </p>

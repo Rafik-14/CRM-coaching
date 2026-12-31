@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 import { NAV_GROUPS, TEST_NAV_ITEM, isActive } from "./nav";
 
 /**
- * Computer screens: one « Menu » button that opens a full-width white panel with every page, in three groups
- * (option C, Dec. 2026: the bar itself only keeps the logo, Le Révélateur and the booking button).
+ * Computer screens: one « Menu » button that opens a full-width white panel with every page, in three groups.
+ * The bar keeps only the brand identity and booking action alongside this menu.
  * The links are always in the page (hidden while closed), so search engines still find them.
  * Closes on Escape, a click elsewhere, or when the focus leaves it.
  */
@@ -80,8 +80,8 @@ export function SiteMenu({ showTest = false }: { showTest?: boolean }) {
                             aria-current={active ? "page" : undefined}
                             onClick={() => setOpen(false)}
                             className={cn(
-                              "block rounded-[7px] border-l-2 px-3 py-2.5 transition-colors duration-200 hover:bg-ivory",
-                              active ? "border-gold bg-ivory" : "border-transparent",
+                              "block rounded-[7px] px-3 py-2.5 transition-colors duration-200 hover:bg-ivory",
+                              active && "bg-ivory",
                             )}
                           >
                             <span className="block font-heading text-[16px] leading-snug font-semibold text-navy">{item.label}</span>

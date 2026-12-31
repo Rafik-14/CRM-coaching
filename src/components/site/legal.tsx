@@ -1,5 +1,5 @@
 import { TriangleAlert } from "lucide-react";
-import { Container, Eyebrow, GoldLine, Section } from "./ui";
+import { Container, Eyebrow, Section } from "./ui";
 
 /**
  * Legal pages (CGV, mentions légales, which also hold the privacy and cookie information). The texts are drafts:
@@ -10,8 +10,7 @@ export function LegalPage({ title, children }: { title: string; children: React.
   return (
     <Section className="pt-10 md:pt-16 lg:pt-20">
       <Container className="max-w-[880px]">
-        <Eyebrow>Informations</Eyebrow>
-        <GoldLine className="mt-4" />
+        <Eyebrow rule>Informations</Eyebrow>
         <h1 className="jg-h2 mt-6">{title}</h1>
         <div
           role="note"

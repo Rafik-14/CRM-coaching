@@ -55,9 +55,8 @@ export default function ContactPage() {
               <ContactForm />
             </div>
           </div>
-          <aside className="self-start rounded-[12px] border border-[var(--jg-light-gray)] bg-white p-7 lg:mt-24">
-            <Eyebrow>Jérémy Galéa</Eyebrow>
-            <GoldLine className="mt-4" />
+          <aside className="self-start rounded-[12px] border border-[var(--jg-light-gray)] bg-white p-7">
+            <Eyebrow rule>Jérémy Galéa</Eyebrow>
             <p className="mt-5 font-heading text-[1.0625rem] font-semibold text-navy">Coach &amp; formateur</p>
             <p className="font-heading text-[1.0625rem] font-semibold text-navy">Créateur de la Méthode JG®</p>
             <DotList items={DOMAINS} className="jg-small mt-4" />

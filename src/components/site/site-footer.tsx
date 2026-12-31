@@ -69,6 +69,12 @@ export function SiteFooter() {
           </Link>
         </Container>
       </div>
+      <div aria-hidden className="overflow-hidden">
+        {/* Line height leaves room for the accent and the tail of the « y »: the words must stay readable. */}
+        <p className="pb-[0.06em] whitespace-nowrap text-center font-heading text-[min(14vw,13rem)] leading-[1.1] font-semibold tracking-[-0.045em] text-white/40">
+          Soyez évident
+        </p>
+      </div>
     </footer>
   );
 }

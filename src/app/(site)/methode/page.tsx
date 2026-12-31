@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 import { SectionHeading } from "@/components/site/blocks";
 import { SchemaValeur } from "@/components/site/schema-valeur";
-import { BookingButton, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
+import { BookingButton, Container, Eyebrow, Section } from "@/components/site/ui";
 import { cn } from "@/lib/utils";
 import photoJeremy from "@/assets/site/methode-jeremy.webp";
 import iconeClarifier from "@/assets/site/etape-clarifier-icone.webp";
@@ -72,9 +72,8 @@ export default function MethodePage() {
               className="mx-auto w-full max-w-[420px] rounded-[12px] object-cover lg:order-last"
             />
             <div>
-              <Eyebrow>La Méthode JG®</Eyebrow>
-              <GoldLine className="mt-4" />
-              <h1 className="jg-h1 mt-6 max-w-[980px]">Vous avez déjà de la valeur. Apprenez à la rendre évidente.</h1>
+              <Eyebrow rule>La Méthode JG®</Eyebrow>
+              <h1 className="jg-h1 mt-5 max-w-[980px]">Vous avez déjà de la valeur. Apprenez à la rendre évidente.</h1>
             </div>
           </div>
           <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:gap-20">
@@ -104,7 +103,7 @@ export default function MethodePage() {
         <Container>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
             <SectionHeading title="Votre parcours a plus de cohérence que vous ne le pensez." />
-            <div className="jg-prose max-w-[640px] lg:pt-14">
+            <div className="jg-prose max-w-[640px] lg:pt-2">
               <p>
                 Vos expériences, vos choix et même vos détours ont façonné une manière de penser, d’agir et de contribuer qui
                 vous est propre.
@@ -125,7 +124,7 @@ export default function MethodePage() {
       {/* Le modèle JG®: each step with its own picture beside it. */}
       <Section tone="ivory">
         <Container>
-          <SectionHeading title="Du potentiel à l’évidence : le modèle JG®">
+          <SectionHeading center title="Du potentiel à l’évidence : le modèle JG®">
             <p>
               Votre valeur existe déjà. Mais entre ce que vous possédez réellement et ce que les autres en perçoivent, il
               peut y avoir un écart.
@@ -137,7 +136,7 @@ export default function MethodePage() {
           </SectionHeading>
           <ol className="mt-12 grid gap-6 md:mt-16 lg:grid-cols-3">
             {MODEL.map((step, i) => (
-              <li key={step.title} className="flex gap-5 rounded-[12px] bg-white p-6 md:p-7">
+              <li key={step.title} className="flex flex-col gap-6 rounded-[12px] bg-white p-7 md:p-8">
                 <span aria-hidden className={cn("size-20 shrink-0 overflow-hidden rounded-full border-[3px] bg-white", step.ring)}>
                   <Image src={step.image} alt="" sizes="80px" className="size-full object-cover" />
                 </span>
@@ -161,38 +160,38 @@ export default function MethodePage() {
       {/* Ce que la Méthode JG® fait évoluer: four transformations lead to the result, Impact, revealed on navy. */}
       <Section>
         <Container>
-          <SectionHeading title="Ce que la Méthode JG® fait évoluer">
+          <SectionHeading center title="Ce que la Méthode JG® fait évoluer">
             <p>
               Au-delà d’une meilleure connaissance de vous-même, la démarche transforme votre manière de vous positionner et
               de faire comprendre ce que vous apportez.
             </p>
           </SectionHeading>
-          <ol
-            data-reveal-children
-            className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.35fr)] lg:items-stretch lg:gap-5"
-          >
+          <ol data-reveal-cards className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.25fr)]">
             {EVOLUTIONS.map((t, i) => {
               const result = i === EVOLUTIONS.length - 1;
               return (
                 <li
                   key={t.title}
+                  // The gold deepens from card to card, up to the navy result.
+                  style={{ "--tint": `${6 + i * 6}%` } as React.CSSProperties}
                   className={cn(
-                    "flex flex-col rounded-[12px] border p-6",
+                    "group flex flex-col rounded-[12px] border p-6 transition-[translate,box-shadow,border-color] duration-300 hover:-translate-y-1.5 motion-reduce:hover:translate-y-0",
                     result
-                      ? "jg-on-navy border-gold bg-navy text-white shadow-[0_0_0_6px_rgba(212,168,102,0.2)] md:col-span-2 lg:col-span-1 lg:p-8"
-                      : "border-[var(--jg-light-gray)] bg-white",
+                      ? "jg-on-navy border-navy bg-navy text-white hover:border-gold hover:shadow-[0_18px_40px_rgba(23,37,54,0.32)] md:col-span-2 md:p-8 lg:col-span-4 xl:col-span-1 xl:p-7"
+                      : "border-gold/35 bg-[color-mix(in_srgb,var(--jg-gold)_var(--tint),white)] hover:border-gold hover:shadow-[0_16px_34px_rgba(23,37,54,0.13)]",
                   )}
                 >
                   <span
                     aria-hidden
-                    className={cn("flex items-center justify-center rounded-full bg-gold text-navy", result ? "size-12" : "size-9")}
+                    data-reveal-tick
+                    className="flex size-11 items-center justify-center rounded-full bg-gold text-navy transition-[scale] duration-300 group-hover:scale-110 motion-reduce:group-hover:scale-100"
                   >
-                    <Check className={result ? "size-6" : "size-5"} strokeWidth={2.5} />
+                    <Check className="size-5" strokeWidth={2.5} />
                   </span>
                   <h3
                     className={cn(
-                      "mt-5 font-heading font-semibold tracking-[0.08em] uppercase",
-                      result ? "text-[1.5rem] text-gold" : "text-[15px] text-navy",
+                      "mt-6 font-heading font-semibold uppercase",
+                      result ? "text-[1.375rem] leading-tight tracking-[0.08em] text-gold" : "text-[15px] tracking-[0.06em] text-navy",
                     )}
                   >
                     {t.title}
@@ -207,11 +206,10 @@ export default function MethodePage() {
 
       {/* Conclusion: navy, the three verbs, gold button. */}
       <Section tone="navy">
-        <Container>
-          <GoldLine />
-          <div className="jg-glow mt-6">
-            <h2 className="jg-h2 max-w-[820px]">Et si vous n’aviez pas besoin de devenir quelqu’un d’autre ?</h2>
-            <div className="mt-5 grid max-w-[760px] gap-4 font-heading text-[1.125rem] leading-snug font-medium text-white/85 md:text-[1.25rem]">
+        <Container className="md:text-center md:[&_p]:text-balance!">
+          <div>
+            <h2 className="jg-h2 max-w-[820px] md:mx-auto">Et si vous n’aviez pas besoin de devenir quelqu’un d’autre ?</h2>
+            <div className="mt-5 grid max-w-[760px] gap-4 md:mx-auto font-heading text-[1.125rem] leading-snug font-medium text-white/85 md:text-[1.25rem]">
               <p>
                 Et si la différence ne résidait pas dans ce que vous devez encore acquérir, mais dans ce que vous n’avez pas
                 encore pleinement identifié, compris et appris à exprimer ?
@@ -229,7 +227,7 @@ export default function MethodePage() {
           <div className="mt-12">
             <Eyebrow>Méthode JG®</Eyebrow>
             <p className="mt-2 font-heading text-white/85">Révéler votre potentiel.</p>
-            <p className="mt-6 max-w-[720px] font-heading text-[1.25rem] leading-snug font-semibold md:text-[1.375rem]">
+            <p className="mt-6 max-w-[720px] md:mx-auto font-heading text-[1.25rem] leading-snug font-semibold md:text-[1.375rem]">
               Votre valeur existe. Faites en sorte qu’elle ne passe plus inaperçue.
             </p>
           </div>

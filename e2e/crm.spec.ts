@@ -38,6 +38,18 @@ test.describe("CRM", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Dominique");
   });
 
+  test("le menu réduit le reste après un rechargement", async ({ page, isMobile }) => {
+    test.skip(isMobile, "menu fixe : grands écrans seulement");
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto("/tableau-de-bord");
+    await page.getByRole("button", { name: "Réduire le menu" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-sb", "compact");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-sb", "compact");
+    expect(errors).toEqual([]);
+  });
+
   test("deux séances ne peuvent pas se chevaucher, à la création comme au déplacement", async ({ page }) => {
     // A free day far ahead, different at each run.
     const day = String(1 + Math.floor(Math.random() * 28));

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Coins } from "lucide-react";
-import { FinalCta, SectionHeading, Statement } from "@/components/site/blocks";
-import { Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
+import { FinalCta, SectionHeading, Statement, NumberedRows } from "@/components/site/blocks";
+import { Container, Eyebrow, Section } from "@/components/site/ui";
 import bilan from "@/assets/site/bilan-competences.webp";
 import ayrone from "@/assets/site/ayrone-logo.webp";
 import qualiopi from "@/assets/site/qualiopi.webp";
@@ -62,7 +62,7 @@ export default function BilanPage() {
 
       <Section tone="ivory">
         <Container>
-          <SectionHeading title="Et si vous preniez le temps de réfléchir à la suite de votre parcours professionnel ?">
+          <SectionHeading center title="Et si vous preniez le temps de réfléchir à la suite de votre parcours professionnel ?">
             <p>
               Vous ressentez le besoin de faire le point, d’envisager une reconversion, de retrouver du sens dans votre
               travail ou de construire un nouveau projet professionnel ?
@@ -84,25 +84,20 @@ export default function BilanPage() {
 
       <Section>
         <Container>
-          <Eyebrow>Ce que le bilan de compétences vous permet d’explorer</Eyebrow>
-          <span aria-hidden className="mt-4 block h-0.5 w-12 bg-[var(--jg-offer-bilan)]" />
-          <p className="mt-6 font-semibold text-navy">Ensemble, faisons émerger un projet qui vous ressemble et explorons :</p>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {EXPLORE.map(([title, text], i) => (
-              <li key={title} className="rounded-[12px] border border-[var(--jg-light-gray)] bg-white p-6 md:p-7">
-                <p className="font-heading text-[15px] font-semibold text-[var(--jg-offer-bilan)] tabular-nums">{String(i + 1).padStart(2, "0")}</p>
-                <h2 className="jg-h4 mt-3 font-heading font-semibold text-navy">{title}</h2>
-                <p className="mt-2">{text.charAt(0).toUpperCase() + text.slice(1)}</p>
-              </li>
-            ))}
-          </ol>
+          <Eyebrow rule>Ce que le bilan de compétences vous permet d’explorer</Eyebrow>
+          <p className="jg-h3 mt-5 max-w-[34ch] font-heading font-semibold text-navy">Ensemble, faisons émerger un projet qui vous ressemble et explorons :</p>
+          <NumberedRows
+            as="h2"
+            items={EXPLORE.map(([title, text]) => ({ title, text: text.charAt(0).toUpperCase() + text.slice(1) }))}
+            numberClassName="text-[var(--jg-offer-bilan)]"
+            className="mt-8"
+          />
         </Container>
       </Section>
 
       <Section tone="navy" size="compact">
         <Container>
-          <GoldLine />
-          <Statement className="mt-6 max-w-[820px]">Vous n’avez pas à avoir toutes les réponses pour commencer.</Statement>
+          <Statement className="max-w-[820px] md:mx-auto md:text-center">Vous n’avez pas à avoir toutes les réponses pour commencer.</Statement>
         </Container>
       </Section>
 
@@ -146,8 +141,8 @@ export default function BilanPage() {
 function AyronePartnership() {
   return (
     <div className="mt-10 grid gap-4">
-      <div className="flex flex-col gap-6 rounded-[12px] bg-ivory p-6 shadow-[0_6px_18px_rgba(23,37,54,0.06)] sm:flex-row sm:items-center md:p-7">
-        <p className="min-w-0 border-l-4 border-gold pl-4 font-heading text-[1.25rem] leading-snug font-semibold text-navy sm:flex-1 lg:text-[1.125rem] xl:text-[1.25rem]">
+      <div className="flex flex-col gap-6 rounded-[12px] bg-ivory p-6 sm:flex-row sm:items-center md:p-7">
+        <p className="min-w-0 font-heading text-[1.25rem] leading-snug font-semibold text-navy sm:flex-1 lg:text-[1.125rem] xl:text-[1.25rem]">
           Profitez de notre approche innovante du bilan de compétences{" "}
           <span className="text-[var(--jg-gold-ink)]">avec Ayrone.</span>
         </p>
@@ -163,7 +158,7 @@ function AyronePartnership() {
           <Image src={ayrone} alt="Ayrone" sizes="120px" className="h-auto w-[110px] mix-blend-multiply" />
         </div>
       </div>
-      <div className="flex flex-col gap-6 rounded-[12px] bg-ivory p-6 shadow-[0_6px_18px_rgba(23,37,54,0.06)] sm:flex-row sm:items-center md:p-7">
+      <div className="flex flex-col gap-6 rounded-[12px] bg-ivory p-6 sm:flex-row sm:items-center md:p-7">
         <div className="flex min-w-0 items-center gap-4 sm:flex-1">
           <Image
             src={qualiopi}
