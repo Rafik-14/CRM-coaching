@@ -6,6 +6,10 @@ Full plan and architecture: [`docs/technical/STACK.md`](docs/technical/STACK.md)
 
 **Stack:** Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind v4 + shadcn/ui · PostgreSQL + Drizzle ORM · Better Auth
 
+![Home page of the public website](docs/brand/readme-website-home.png)
+
+*Home page of the public website, live at [jeremygalea.com](https://www.jeremygalea.com).*
+
 ## Getting started
 
 Requirements: Node.js 24+. No Docker or local PostgreSQL needed for development: an embedded
