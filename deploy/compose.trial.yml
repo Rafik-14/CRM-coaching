@@ -1,0 +1,23 @@
+# Added by TRIAL=1: a fake mail server (http://localhost:8025) catches every e-mail. Never on the real server.
+services:
+  app:
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_SECURE: "false"
+      SMTP_USER: trial
+      SMTP_PASSWORD: trial
+    depends_on: [mailpit]
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [web]
+  # Backups go to a local volume (RESTIC_REPOSITORY=/backups).
+  restic:
+    volumes: ["trial_backups:/backups"]
+
+volumes:
+  trial_backups:

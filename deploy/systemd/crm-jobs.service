@@ -1,0 +1,10 @@
+[Unit]
+Description=Coach CRM: scheduled jobs
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User=crm
+ExecStart=/opt/coach-crm/deploy/run-jobs.sh
+TimeoutStartSec=5min

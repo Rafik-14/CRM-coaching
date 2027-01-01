@@ -1,0 +1,42 @@
+# Tries the Docker kit (deploy/) from end to end on a throw-away machine. Nothing is published or deployed.
+name: Docker
+
+on:
+  push:
+    branches: ["feat/docker**"]
+  pull_request:
+    paths: [Dockerfile, .dockerignore, "deploy/**", "drizzle/**", package-lock.json, next.config.ts, .github/workflows/docker.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    name: Docker kit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check the scripts and timers
+        run: |
+          shellcheck -x -P deploy deploy/*.sh deploy/test/*.sh
+          for t in deploy/systemd/*.timer; do systemd-analyze calendar "$(sed -n 's/^OnCalendar=//p' "$t")"; done
+      - name: Install the test browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Install, use, back up, restore, go back
+        run: ./deploy/test/smoke.sh
+      - name: Logs when something fails
+        if: failure()
+        working-directory: deploy
+        run: docker compose -f compose.yml -f compose.trial.yml logs --tail 80 || true

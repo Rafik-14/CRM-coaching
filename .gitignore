@@ -60,3 +60,7 @@ docs/**/*.mp4
 
 .vercel
 .env*
+
+# server settings and work files
+/deploy/.env
+/deploy/.work/

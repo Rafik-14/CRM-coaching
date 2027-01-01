@@ -1,0 +1,98 @@
+# The whole application on one server. Settings: deploy/.env (copy of env.example).
+# Start and update it with deploy/deploy.sh, never by hand: that script backs up first and can go back.
+name: coach-crm
+
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  caddy:
+    <<: *common
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?}
+      REDIRECT_DOMAIN: ${REDIRECT_DOMAIN:-http://redirect.invalid}
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [web]
+
+  app:
+    <<: *common
+    image: coach-crm:${APP_TAG:-latest}
+    # No pull: the image is built on this server.
+    pull_policy: never
+    init: true
+    cap_drop: [ALL]
+    mem_limit: 3g
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://crm:${POSTGRES_PASSWORD:?}@db:5432/crm
+      DATABASE_POOL_MAX: "10"
+      BETTER_AUTH_URL: https://${SITE_DOMAIN:?}
+      NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN:?}
+      APP_URL: https://${SITE_DOMAIN:?}
+      FILES_DIR: /files
+      # Only for the containers that need them.
+      POSTGRES_PASSWORD: ""
+      RESTIC_PASSWORD: ""
+      AWS_ACCESS_KEY_ID: ""
+      AWS_SECRET_ACCESS_KEY: ""
+    volumes: ["files:/files"]
+    networks: [web, data]
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    <<: *common
+    image: postgres:17-alpine
+    shm_size: 256m
+    environment:
+      POSTGRES_USER: crm
+      POSTGRES_DB: crm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: ["db:/var/lib/postgresql/data"]
+    networks: [data]
+    healthcheck:
+      # Over TCP: during its very first start, PostgreSQL answers on the socket before it is really ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "crm", "-d", "crm"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Encrypted backups. Not a running service: started by backup.sh, restore.sh and restore-test.sh.
+  restic:
+    image: restic/restic:0.18.0
+    profiles: [tools]
+    environment:
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      RESTIC_CACHE_DIR: /cache
+    volumes:
+      - files:/files
+      - ./.work:/work
+      - restic_cache:/cache
+    networks: [web]
+
+networks:
+  web:
+    # Without IPv6 here, all IPv6 visitors would share one address and one login limit.
+    enable_ipv6: true
+  # The database has no way in or out other than the app.
+  data:
+    internal: true
+
+volumes:
+  db:
+  files:
+  caddy_data:
+  caddy_config:
+  restic_cache:

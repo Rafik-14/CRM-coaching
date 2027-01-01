@@ -1,0 +1,10 @@
+[Unit]
+Description=Coach CRM: monthly restore test
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User=crm
+ExecStart=/opt/coach-crm/deploy/restore-test.sh
+TimeoutStartSec=2h

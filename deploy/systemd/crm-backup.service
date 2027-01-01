@@ -1,0 +1,10 @@
+[Unit]
+Description=Coach CRM: nightly backup
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+User=crm
+ExecStart=/opt/coach-crm/deploy/backup.sh
+TimeoutStartSec=2h

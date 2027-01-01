@@ -1,0 +1,22 @@
+# HTTPS: Caddy gets and renews the certificates by itself. It also replaces any X-Forwarded-For sent by a visitor
+# with the real address, which the login and form limits rely on.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	# The scheduled jobs are started from inside the server only.
+	@internal path /api/cron/*
+	respond @internal 404
+
+	request_body {
+		max_size 12MB
+	}
+
+	reverse_proxy app:3000 {
+		# While the app restarts (a few seconds at each update), wait instead of showing an error.
+		lb_try_duration 20s
+	}
+}
+
+{$REDIRECT_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
