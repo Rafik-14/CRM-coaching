@@ -4,15 +4,14 @@ import Link from "next/link";
 import { UserRound } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Brand } from "@/components/layout/brand";
-import { NavLinks, ONLY_WIDE, SidebarNav, SidebarToggle } from "@/components/layout/sidebar-nav";
+import { NavLinks, ONLY_WIDE, SIDEBAR_MODE_SCRIPT, SidebarNav, SidebarToggle } from "@/components/layout/sidebar-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { NotificationsMenu } from "@/components/layout/notifications-menu";
 import { NewContactButton } from "@/components/new-contact-button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { CrmStyleScope } from "@/components/layout/crm-style";
-import { FIRST_PAINT_SCRIPT } from "@/components/layout/first-paint";
+import { CRM_STYLE_SCRIPT, CrmStyleScope } from "@/components/layout/crm-style";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -26,7 +25,7 @@ export default function CoachLayout({ children }: LayoutProps<"/">) {
   return (
     <ThemeProvider>
       {/* Saved menu mode (wide / compact) applied before the first paint. */}
-      <script dangerouslySetInnerHTML={{ __html: FIRST_PAINT_SCRIPT }} />
+      <script dangerouslySetInnerHTML={{ __html: SIDEBAR_MODE_SCRIPT + CRM_STYLE_SCRIPT }} />
       <CrmStyleScope />
       <div className="flex min-h-screen">
         {/* Desktop sidebar: always in place (no opening on mouse-over). Wide by default; the coach can make it

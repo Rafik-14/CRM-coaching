@@ -49,7 +49,7 @@ export const NAV_GROUPS = [
 
 /**
  * Le Révélateur (Test Signature JG®), shown only when the test is switched on (REVELATEUR_ENABLED, read by the server
- * header): « Exclusivité JG · Test de personnalité » in the desktop and mobile menus.
+ * header): a gold-outlined button in the bar, and « Exclusivité JG · Test de personnalité » in the menu.
  */
 export const TEST_NAV_ITEM = {
   href: "/revelateur",

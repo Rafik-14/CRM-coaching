@@ -18,7 +18,7 @@ export function PostcardPile({ label, children }: { label: string; children: Rea
     return () => observer.disconnect();
   }, []);
   return (
-    <ol tabIndex={0} ref={ref} className="jg-pile" data-open={open ? "" : undefined} aria-label={label}>
+    <ol ref={ref} className="jg-pile" data-open={open ? "" : undefined} aria-label={label}>
       {children}
     </ol>
   );

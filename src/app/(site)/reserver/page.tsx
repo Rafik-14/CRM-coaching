@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { CalendarDays, Clock, MessageCircle } from "lucide-react";
 import { BookingWidget } from "@/components/site/booking-widget";
-import { Container, Eyebrow, Section } from "@/components/site/ui";
+import { Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
 import { SEGMENT_VALUES } from "@/lib/jg";
 import { getAvailability } from "@/server/booking";
 
@@ -19,8 +19,9 @@ export default function ReserverPage({ searchParams }: PageProps<"/reserver">) {
     <Section className="pt-10 md:pt-16 lg:pt-20">
       <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <div>
-          <Eyebrow rule>Échange stratégique</Eyebrow>
-          <h1 className="jg-h1 mt-5">Réserver un échange stratégique</h1>
+          <Eyebrow>Échange stratégique</Eyebrow>
+          <GoldLine className="mt-4" />
+          <h1 className="jg-h1 mt-6">Réserver un échange stratégique</h1>
           <p className="mt-6 font-heading text-[1.25rem] leading-snug font-medium text-navy">
             20 minutes pour parler de votre situation. Sans engagement.
           </p>

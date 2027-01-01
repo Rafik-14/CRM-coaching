@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { CalendarPlus, CircleCheck, Hourglass } from "lucide-react";
 import { CancelRegistrationButton } from "@/components/site/event-registration";
 import { eventDay, eventHours, kindLabel } from "@/components/site/event-card";
-import { ArrowLink, ButtonLink, Container, Eyebrow, Section } from "@/components/site/ui";
+import { ArrowLink, ButtonLink, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
 import { getRegistrationByToken } from "@/server/queries/events";
 
 export const metadata: Metadata = { title: "Mon inscription", robots: { index: false, follow: false } };
@@ -69,7 +69,8 @@ async function Registration({
 
   return (
     <div>
-      <Eyebrow rule>{kindLabel(ev.kind)}</Eyebrow>
+      <Eyebrow>{kindLabel(ev.kind)}</Eyebrow>
+      <GoldLine className="mt-4" />
       <div className="mt-6 flex items-start gap-3">
         {reg.status === "confirmed" && !eventCancelled && <CircleCheck aria-hidden className="mt-1 size-8 shrink-0 text-[var(--jg-teal)]" strokeWidth={1.75} />}
         {reg.status === "waitlist" && !eventCancelled && <Hourglass aria-hidden className="mt-1 size-8 shrink-0 text-gold" strokeWidth={1.75} />}
