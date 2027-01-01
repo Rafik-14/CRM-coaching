@@ -6,7 +6,7 @@ import { CalendarDays, Clock, MapPin, Tag, Users } from "lucide-react";
 import { FinalCta } from "@/components/site/blocks";
 import { EventRegistrationForm } from "@/components/site/event-registration";
 import { EventVisual, eventDay, eventHours, kindLabel, photoSrc, seatsLabel } from "@/components/site/event-card";
-import { ArrowLink, BookingButton, Container, Eyebrow, Section } from "@/components/site/ui";
+import { ArrowLink, BookingButton, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
 import { getPublicEvent } from "@/server/queries/events";
 import { canRegister, isPast } from "@/lib/events";
 import { SITE_URL } from "@/lib/site";
@@ -68,11 +68,12 @@ async function EventDetail({ params }: { params: PageProps<"/evenements/[slug]">
           </ArrowLink>
           <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
             <div>
-              <Eyebrow rule>
+              <Eyebrow>
                 {kindLabel(event.kind)}
                 {past ? " · Événement passé" : ""}
               </Eyebrow>
-              <h1 className="jg-h1 mt-5">{event.title}</h1>
+              <GoldLine className="mt-4" />
+              <h1 className="jg-h1 mt-6">{event.title}</h1>
               {cancelled && (
                 <p role="status" className="mt-6 rounded-[10px] border border-[#f3c4bf] bg-[#fdf3f2] px-5 py-4 font-semibold text-[#912018]">
                   Cet événement est annulé.
@@ -192,7 +193,7 @@ function PastRecap({ event, paragraphs }: { event: Awaited<ReturnType<typeof get
             <ul className="mt-6 grid gap-6 md:grid-cols-2">
               {event.quotes.map((q) => (
                 <li key={q.id}>
-                  <figure className="h-full rounded-[12px] border border-[var(--jg-light-gray)] bg-white p-6">
+                  <figure className="h-full rounded-[12px] border-l-2 border-gold bg-white p-6">
                     <blockquote className="font-heading text-[1.125rem] leading-snug font-medium text-navy">«&nbsp;{q.text}&nbsp;»</blockquote>
                     {q.author && <figcaption className="jg-small mt-3">{q.author}</figcaption>}
                   </figure>

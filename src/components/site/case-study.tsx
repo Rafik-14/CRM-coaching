@@ -42,7 +42,8 @@ export function CaseHeader({
 export function CaseBlock({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("grid gap-4 border-t border-[var(--jg-light-gray)] pt-8 md:grid-cols-[200px_1fr] md:gap-10", className)}>
-      <Eyebrow rule className="self-start md:pt-1">
+      <Eyebrow className="flex items-center gap-3 self-start md:pt-1">
+        <span aria-hidden className="h-0.5 w-6 bg-gold" />
         {label}
       </Eyebrow>
       <div className="jg-prose max-w-[720px]">{children}</div>

@@ -216,18 +216,18 @@ export default function FaqPage() {
   return (
     <>
       <Section className="pt-10 md:pt-16 lg:pt-20">
-        <Container className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <SectionHeading className="lg:sticky lg:top-32 lg:self-start" as="h1" eyebrow="FAQ" title="Vous avez une question avant de commencer ?">
+        <Container>
+          <SectionHeading as="h1" eyebrow="FAQ" title="Vous avez une question avant de commencer ?">
             <p>Voici les réponses aux questions que l’on me pose le plus souvent.</p>
           </SectionHeading>
-          <div className="border-t border-navy/15">
+          <div className="mt-12 max-w-[880px] border-t border-[var(--jg-light-gray)]">
             {QUESTIONS.map((item) => (
-              <details key={item.q} className="group border-b border-navy/15">
+              <details key={item.q} className="group border-b border-[var(--jg-light-gray)]">
                 <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 font-heading text-[1.0625rem] font-semibold text-navy md:text-[1.1875rem] [&::-webkit-details-marker]:hidden">
                   {item.q}
                   <Plus
                     aria-hidden
-                    className="size-5 shrink-0 text-[var(--jg-gold-ink)] transition-transform duration-200 group-open:rotate-45"
+                    className="size-5 shrink-0 text-gold transition-transform duration-200 group-open:rotate-45"
                     strokeWidth={1.75}
                   />
                 </summary>

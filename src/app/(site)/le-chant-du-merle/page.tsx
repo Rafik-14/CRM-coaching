@@ -3,9 +3,9 @@ import Image, { type StaticImageData } from "next/image";
 import { ExternalLink, Play } from "lucide-react";
 import { BOOK } from "@/components/site/content";
 import { PostcardPile } from "@/components/site/postcard-pile";
-import { CENTRED_EYEBROW, SectionHeading } from "@/components/site/blocks";
+import { SectionHeading } from "@/components/site/blocks";
 import { siteButton } from "@/components/site/button";
-import { Container, Eyebrow, Section } from "@/components/site/ui";
+import { Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
 import { cn } from "@/lib/utils";
 import livre from "@/assets/site/livre.webp";
 import merleGeneve from "@/assets/site/merle-geneve.webp";
@@ -114,8 +114,9 @@ export default function ChantDuMerlePage() {
             className="order-last h-auto w-full max-w-[420px] rounded-[12px] lg:order-first"
           />
           <div>
-            <Eyebrow rule>Le premier roman de Jérémy Galéa</Eyebrow>
-            <h1 className="jg-h1 mt-5">Le Chant du Merle</h1>
+            <Eyebrow>Le premier roman de Jérémy Galéa</Eyebrow>
+            <GoldLine className="mt-4" />
+            <h1 className="jg-h1 mt-6">Le Chant du Merle</h1>
             <p className="mt-6 font-heading text-[1.25rem] leading-snug font-medium text-navy md:text-[1.375rem]">
               Et si une rencontre, une histoire ou un regard différent pouvait changer votre façon de voir la vie ?
             </p>
@@ -149,11 +150,12 @@ export default function ChantDuMerlePage() {
 
       <Section tone="navy">
         <Container>
-          <Eyebrow rule className={CENTRED_EYEBROW}>Le Chant du Merle</Eyebrow>
-          <div className="mt-5 md:text-center">
+          <Eyebrow>Le Chant du Merle</Eyebrow>
+          <GoldLine className="mt-4" />
+          <div className="jg-glow mt-6">
             <p className="jg-h2 font-heading font-semibold">Derrière chaque porte se cache une vérité.</p>
           </div>
-          <div className="mt-10 md:[&>*]:justify-center">
+          <div className="mt-10">
             <BookLinks onNavy />
           </div>
         </Container>
@@ -161,7 +163,7 @@ export default function ChantDuMerlePage() {
 
       <Section tone="ivory">
         <Container>
-          <SectionHeading center title="Un livre, mille voyages intérieurs">
+          <SectionHeading title="Un livre, mille voyages intérieurs">
             <p>De pays en pays, Le Chant du Merle poursuit son chemin.</p>
             <p>
               <strong>Et si le prochain voyage était le vôtre ?</strong>
@@ -172,7 +174,7 @@ export default function ChantDuMerlePage() {
             « Certaines histoires nous emmènent bien plus loin qu’on ne l’imagine. »
           </p>
           <BookPostcards />
-          <div className="mt-12 md:mt-16 md:text-center">
+          <div className="mt-12 md:mt-16">
             <AmazonLink>Découvrir Le Chant du Merle sur Amazon</AmazonLink>
           </div>
         </Container>

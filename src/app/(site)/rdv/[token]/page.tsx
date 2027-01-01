@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ManageBooking } from "@/components/site/manage-booking";
-import { ButtonLink, Container, Eyebrow, Section } from "@/components/site/ui";
+import { ButtonLink, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
 import { APP_TIME_ZONE } from "@/lib/format";
 import { getAvailability } from "@/server/booking";
 import { getManagedBooking } from "@/server/manage-booking";
@@ -69,8 +69,9 @@ async function Manage({
 
   return (
     <div>
-      <Eyebrow rule>{session.type}</Eyebrow>
-      <h1 className="jg-h1 mt-5">
+      <Eyebrow>{session.type}</Eyebrow>
+      <GoldLine className="mt-4" />
+      <h1 className="jg-h1 mt-6">
         {cancelled
           ? "Ce rendez-vous est annulé."
           : isPast

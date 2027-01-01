@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image, { type StaticImageData } from "next/image";
 import { FinalCta, SectionHeading } from "@/components/site/blocks";
-import { BookingButton, Container, Eyebrow, Section } from "@/components/site/ui";
+import { BookingButton, Container, Eyebrow, GoldLine, Section } from "@/components/site/ui";
 import { cn } from "@/lib/utils";
 import intervention from "@/assets/site/intervention.webp";
 import logoParticuliers from "@/assets/site/pour-qui-particuliers.webp";
@@ -149,7 +149,7 @@ export default function PourQuiPage() {
     <>
       <Section className="pt-10 md:pt-16 lg:pt-20">
         <Container>
-          <SectionHeading center as="h1" eyebrow="Pour qui ?" title="Votre valeur ne suffit pas toujours à faire la différence.">
+          <SectionHeading as="h1" eyebrow="Pour qui ?" title="Votre valeur ne suffit pas toujours à faire la différence.">
             <p>
               Vous avez des compétences, une expérience, un potentiel ou une expertise. Encore faut-il savoir les exprimer, les
               rendre lisibles et les faire reconnaître au bon moment.
@@ -165,7 +165,7 @@ export default function PourQuiPage() {
                 <li key={a.id}>
                   <a
                     href={`#${a.id}`}
-                    className="flex h-full flex-col items-center gap-3 rounded-[12px] border border-[var(--jg-light-gray)] bg-white p-4 text-center transition-[border-color,translate] duration-200 hover:-translate-y-0.5 hover:border-gold motion-reduce:hover:translate-y-0"
+                    className="flex h-full flex-col items-center gap-3 rounded-[12px] border border-[var(--jg-light-gray)] bg-white p-4 text-center transition-colors duration-200 hover:border-gold"
                   >
                     <Image src={a.logo} alt="" sizes="112px" className="size-24 rounded-full md:size-28" />
                     <span className="font-heading text-[15px] leading-snug font-semibold text-navy">
@@ -225,7 +225,7 @@ export default function PourQuiPage() {
                   <AudienceText a={a} />
                   <AudienceCta a={a} />
                 </div>
-                <AudienceList a={a} className="self-start" />
+                <AudienceList a={a} />
               </div>
             )}
           </Container>
@@ -280,12 +280,13 @@ function AudienceCta({ a }: { a: Audience }) {
 
 function AudienceHeading({ index, label, logo, title }: { index: number; label: string; logo: StaticImageData; title: string }) {
   return (
-    <div className="flex max-w-[980px] flex-col gap-6 sm:flex-row sm:items-start sm:gap-8">
+    <div className="flex max-w-[900px] flex-col gap-6 sm:flex-row sm:items-start">
       <Image src={logo} alt="" sizes="128px" className="size-24 shrink-0 rounded-full md:size-32" />
       <div>
-        <Eyebrow rule>
+        <Eyebrow>
           <span className="tabular-nums">{String(index).padStart(2, "0")}</span> — {label}
         </Eyebrow>
+        <GoldLine className="mt-4" />
         <h2 className="jg-h2 mt-6">{title}</h2>
       </div>
     </div>

@@ -77,7 +77,7 @@ const EXTRAS: Record<
 };
 
 /** Each formula has its own colour: top band, light tint, number, name and a button filled in that colour (Jérémy, 3.0). */
-const OFFER_BUTTON = "px-4 border-[var(--offer)] bg-[var(--offer)] text-white hover:border-navy hover:bg-navy";
+const OFFER_BUTTON = "border-[var(--offer)] bg-[var(--offer)] text-white hover:border-navy hover:bg-navy";
 
 /** The offers from the CRM (prices included), as comparison cards side by side on large screens. */
 export async function OfferList() {
@@ -99,7 +99,7 @@ export async function OfferList() {
             style={{ "--offer": offerColor(slug) } as React.CSSProperties}
             className="relative flex scroll-mt-28 flex-col rounded-b-[12px] border border-t-[6px] border-[color-mix(in_srgb,var(--offer)_35%,white)] border-t-[var(--offer)] bg-[color-mix(in_srgb,var(--offer)_5%,white)] p-7 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(23,37,54,0.12)] motion-reduce:hover:translate-y-0 md:p-8"
           >
-            <h2 className="font-heading text-[1.0625rem] leading-snug lg:min-h-[2lh] font-semibold tracking-[0.04em] text-[var(--offer)] uppercase">
+            <h2 className="font-heading text-[1.0625rem] leading-snug font-semibold tracking-[0.04em] text-[var(--offer)] uppercase">
               <span className="tabular-nums">{String(i + 1).padStart(2, "0")}</span> — {offer.name}
             </h2>
             {extra?.kind && (
@@ -107,8 +107,8 @@ export async function OfferList() {
                 {extra.kind} · {sessions}
               </p>
             )}
-            {offer.tagline && <p className="mt-3 font-heading leading-snug font-medium text-navy lg:min-h-[3lh] xl:min-h-[2lh]">{offer.tagline}</p>}
-            <p className="mt-6 font-heading text-[2.75rem] leading-none tracking-[-0.02em] font-semibold text-navy tabular-nums">
+            {offer.tagline && <p className="mt-3 font-heading leading-snug font-medium text-navy lg:min-h-[3em]">{offer.tagline}</p>}
+            <p className="mt-6 font-heading text-[2.25rem] leading-none font-semibold text-navy tabular-nums">
               {formatMoney(offer.priceEur, "EUR")}
             </p>
             <p className="mt-2 text-[15px] text-muted-foreground">
